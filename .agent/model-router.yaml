@@ -36,9 +36,9 @@ tiers:
   medium_coding:
     primary: "deepseek/deepseek-v4.1-flash-20261017" # ~$0.10/M in, #1 by usage, great coding
     fallbacks:
-      - "z-ai/glm-5.3-20260826" # ~$0.70/M in, strong coding
       - "minimax/minimax-m3.1-flash" # ~$0.15/M in
-      - "qwen/qwen3.6-35b-a3b-20260415" # Cheap MoE, good coding
+      - "qwen/qwen3.6-35b-a3b-20260415" # ~$0.30/M in, Cheap MoE, good coding
+      - "z-ai/glm-5.3-20260826" # ~$0.70/M in, strong coding
       - "google/gemini-4-neon" # ~$3/M in - EXPENSIVE, last resort
       - "anthropic/claude-sonnet-5.5" # ~$3/M in - EXPENSIVE, last resort
 
@@ -178,7 +178,7 @@ keyword_to_category:
   - keywords: ["doc", "document", "readme", "comment", "explain"]
     category: "writing_docs"
   - keywords: ["design", "architect", "plan", "structure", "organize", "system"]
-    category: "architect_organize"
+    category: "planning_design"
   - keywords: ["research", "investigate", "explore", "compare", "evaluate"]
     category: "research"
   - keywords: ["prototype", "mock", "spike", "proof of concept"]

@@ -34,7 +34,7 @@
 
 ---
 
-<!-- Optional sections below. Move out of comment and fill in if helpful. -->
+<!-- Optional sections below. Move out of comment and fill in if helpful.
 
 ## Reviewer focus
 
@@ -43,3 +43,5 @@
 ## Risk and rollback
 
 <!-- Describe any migration, compatibility, or data risk. Explain how to recover and whether reverting the code leaves stored changes in place. -->
+
+-->
