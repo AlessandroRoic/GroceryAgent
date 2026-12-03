@@ -12,29 +12,36 @@
 
 <!-- Describe the changes in more detail and explain why they were needed. -->
 
+## Evidence (UI changes only)
+
+<!-- Screenshots or recordings showing the before/after for visual changes. -->
+
+**Before:**
+
+**After:**
+
 ## Verification
 
 <!-- List the checks run and their results. Mention gaps the maintainer needs to know about. -->
 
-## Agent review
+- [ ] Formatting, linting, TypeScript strict checks pass
+- [ ] Unit tests pass
+- [ ] Component tests pass
+- [ ] API/SQLite integration tests pass
+- [ ] Browser tests pass (if UI changed)
+- [ ] Build succeeds
+- [ ] PR size check passes (file count within Story points limit)
 
-<!-- Summarize the independent review of the latest substantive changes, fixes made, and remaining non-blocking feedback. Link the findings when available. -->
+---
 
-<!--
-Add any sections below that help the maintainer review this PR. Move them out of this comment and fill them in.
+<!-- Optional sections below. Move out of comment and fill in if helpful.
 
 ## Reviewer focus
 
-Point to a behavior, file, or trade-off worth a closer look. For visible changes, attach a screenshot or recording when it helps. Include phone-width or keyboard details where relevant.
-
-## Maintainer trial
-
-Link the agreed scenario. Record whether the trial is pending or accepted.
-
-1. State the starting data and the first action.
-2. Describe the next action and what to verify.
+<!-- Point to a behavior, file, or trade-off worth a closer look. For visible changes, attach a screenshot or recording. Include phone-width or keyboard details where relevant. -->
 
 ## Risk and rollback
 
-Describe any migration, compatibility, or data risk. Explain how to recover and whether reverting the code leaves stored changes in place.
+<!-- Describe any migration, compatibility, or data risk. Explain how to recover and whether reverting the code leaves stored changes in place. -->
+
 -->
