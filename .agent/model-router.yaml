@@ -1,0 +1,209 @@
+version: 1
+
+# Classifier model used by the model-router skill to categorize tasks
+# Should be fast and cheap - using free model
+classifier_model: "nvidia/nemotron-3-ultra:free"
+
+# Default tier if classification fails
+default_tier: "simple"
+
+# Model tiers with primary + fallbacks (ordered by preference: FREE/CHEAP first, expensive last)
+# Frontier models (expensive) are flagged in frontier_models list below
+tiers:
+  # ─────────────────────────────────────────────────────────────
+  # FREE TIER - Zero cost models for simple tasks
+  # ─────────────────────────────────────────────────────────────
+  simple:
+    primary: "recursive/flint-latest:free" # Coding agent, 262K ctx, FREE
+    fallbacks:
+      - "recursive/flint-1.1:free" # Coding agent, 262K ctx, FREE
+      - "nvidia/nemotron-3-ultra:free" # General, 128K ctx, FREE (current model)
+      - "deepseek/deepseek-v4.1-flash-20261017" # Cheap paid (~$0.10/M in), #1 by usage
+      - "z-ai/glm-5.3-flash-20260826" # Cheap paid (~$0.10/M in)
+      - "minimax/minimax-m3.1-flash" # Cheap paid (~$0.15/M in)
+
+  quick_qa:
+    primary: "recursive/flint-latest:free" # FREE, good for quick coding Q&A
+    fallbacks:
+      - "nvidia/nemotron-3-ultra:free" # FREE, general purpose
+      - "recursive/flint-1.1:free" # FREE, coding-focused
+      - "deepseek/deepseek-v4.1-flash-20261017" # Cheap paid
+      - "z-ai/glm-5.3-flash-20260826" # Cheap paid
+
+  # ─────────────────────────────────────────────────────────────
+  # LOW-COST TIER - Cheap paid models for medium tasks
+  # ─────────────────────────────────────────────────────────────
+  medium_coding:
+    primary: "deepseek/deepseek-v4.1-flash-20261017" # ~$0.10/M in, #1 by usage, great coding
+    fallbacks:
+      - "z-ai/glm-5.3-20260826" # ~$0.70/M in, strong coding
+      - "minimax/minimax-m3.1-flash" # ~$0.15/M in
+      - "qwen/qwen3.6-35b-a3b-20260415" # Cheap MoE, good coding
+      - "google/gemini-4-neon" # ~$3/M in - EXPENSIVE, last resort
+      - "anthropic/claude-sonnet-5.5" # ~$3/M in - EXPENSIVE, last resort
+
+  debugging:
+    primary: "deepseek/deepseek-v4.1-flash-20261017" # Cheap, great at debugging
+    fallbacks:
+      - "z-ai/glm-5.3-20260826" # Good reasoning
+      - "qwen/qwen3.6-35b-a3b-20260415" # Good for code analysis
+      - "google/gemini-4-neon" # EXPENSIVE fallback
+      - "anthropic/claude-sonnet-5.5" # EXPENSIVE fallback
+
+  testing:
+    primary: "deepseek/deepseek-v4.1-flash-20261017" # Cheap, good for test generation
+    fallbacks:
+      - "z-ai/glm-5.3-20260826"
+      - "qwen/qwen3.6-35b-a3b-20260415"
+      - "google/gemini-4-neon" # EXPENSIVE fallback
+      - "anthropic/claude-sonnet-5.5" # EXPENSIVE fallback
+
+  writing_docs:
+    primary: "deepseek/deepseek-v4.1-flash-20261017" # Cheap, good writing
+    fallbacks:
+      - "z-ai/glm-5.3-20260826"
+      - "minimax/minimax-m3.1-flash"
+      - "google/gemini-4-neon" # EXPENSIVE fallback
+      - "anthropic/claude-sonnet-5.5" # EXPENSIVE fallback
+
+  # ─────────────────────────────────────────────────────────────
+  # MID-COST TIER - Better models for complex tasks (still avoid big 3)
+  # ─────────────────────────────────────────────────────────────
+  complex_coding:
+    primary: "z-ai/glm-5.3-20260826" # ~$0.70/M in, strong reasoning
+    fallbacks:
+      - "deepseek/deepseek-v4.1-flash-20261017" # Cheaper option
+      - "stepfun/step-5" # ~$1/M in, agentic coding
+      - "amazon/amazon-ergo" # ~$0.85/M in, enterprise coding
+      - "google/gemini-4-carbon" # ~$4/M in - EXPENSIVE
+      - "anthropic/claude-fable-5.2" # ~$3/M in - EXPENSIVE
+      - "openai/gpt-6.1-sol" # ~$10/M in - EXPENSIVE
+
+  refactoring:
+    primary: "z-ai/glm-5.3-20260826" # Good at restructuring
+    fallbacks:
+      - "stepfun/step-5" # Agentic, good for refactoring
+      - "amazon/amazon-ergo" # Enterprise coding
+      - "deepseek/deepseek-v4.1-flash-20261017"
+      - "google/gemini-4-carbon" # EXPENSIVE
+      - "anthropic/claude-fable-5.2" # EXPENSIVE
+      - "openai/gpt-6.1-sol" # EXPENSIVE
+
+  code_review:
+    primary: "z-ai/glm-5.3-20260826" # Strong reasoning for review
+    fallbacks:
+      - "stepfun/step-5"
+      - "amazon/amazon-ergo"
+      - "google/gemini-4-carbon" # EXPENSIVE
+      - "anthropic/claude-fable-5.2" # EXPENSIVE
+      - "openai/gpt-6.2-astra" # EXPENSIVE
+
+  planning_design:
+    primary: "z-ai/glm-5.3-20260826" # Good planning
+    fallbacks:
+      - "stepfun/step-5" # Agentic planning
+      - "amazon/amazon-ergo"
+      - "google/gemini-4-carbon" # EXPENSIVE
+      - "anthropic/claude-fable-5.2" # EXPENSIVE
+      - "openai/gpt-6.2-astra" # EXPENSIVE
+
+  research:
+    primary: "z-ai/glm-5.3-20260826" # Good research/reasoning
+    fallbacks:
+      - "stepfun/step-5"
+      - "amazon/amazon-ergo"
+      - "google/gemini-4-carbon" # EXPENSIVE
+      - "openai/gpt-6.2-sol" # EXPENSIVE
+      - "anthropic/claude-fable-5.2" # EXPENSIVE
+
+  # ─────────────────────────────────────────────────────────────
+  # FRONTIER TIER - Only for architect/organize (explicit opt-in)
+  # ─────────────────────────────────────────────────────────────
+  architect_organize:
+    primary: "anthropic/claude-opus-5.5" # FRONTIER - explicit only
+    fallbacks:
+      - "google/gemini-4-carbon" # FRONTIER
+      - "openai/gpt-6.2-astra" # FRONTIER
+      - "anthropic/claude-fable-5.2" # FRONTIER
+      - "z-ai/glm-5.3-20260826" # Cheaper alternative
+
+# Maps task categories to tiers
+category_to_tier:
+  simple: "simple"
+  quick_qa: "quick_qa"
+  medium_coding: "medium_coding"
+  debugging: "debugging"
+  complex_coding: "complex_coding"
+  refactoring: "refactoring"
+  testing: "testing"
+  code_review: "code_review"
+  writing_docs: "writing_docs"
+  planning_design: "planning_design"
+  architect_organize: "architect_organize"
+  research: "research"
+
+# Maps skill names to categories (used when a skill is invoked)
+skill_to_category:
+  grilling: "planning_design"
+  code-review: "code_review"
+  codebase-design: "architect_organize"
+  diagnosing-bugs: "debugging"
+  domain-modeling: "planning_design"
+  find-skills: "quick_qa"
+  migrate-to-shoehorn: "refactoring"
+  perfect-docs: "writing_docs"
+  pr: "writing_docs"
+  prototype: "planning_design"
+  research: "research"
+  scaffold-exercises: "medium_coding"
+  setup-pre-commit: "medium_coding"
+  tdd: "testing"
+  wizard: "planning_design"
+  writing-for-agents: "writing_docs"
+  create-skill: "medium_coding"
+  issue-tracker: "quick_qa"
+  triage-labels: "quick_qa"
+
+# Keyword-based fallback classification (when no skill is invoked)
+# First match wins (order matters)
+keyword_to_category:
+  - keywords: ["bug", "fix", "error", "crash", "broken", "issue", "fail"]
+    category: "debugging"
+  - keywords: ["review", "audit", "check", "critique"]
+    category: "code_review"
+  - keywords: ["test", "spec", "coverage", "unit test", "integration test"]
+    category: "testing"
+  - keywords: ["refactor", "clean up", "reorganize", "restructure"]
+    category: "refactoring"
+  - keywords: ["doc", "document", "readme", "comment", "explain"]
+    category: "writing_docs"
+  - keywords: ["design", "architect", "plan", "structure", "organize", "system"]
+    category: "architect_organize"
+  - keywords: ["research", "investigate", "explore", "compare", "evaluate"]
+    category: "research"
+  - keywords: ["prototype", "mock", "spike", "proof of concept"]
+    category: "planning_design"
+  - keywords: ["simple", "quick", "small", "minor", "trivial"]
+    category: "simple"
+  - keywords: ["complex", "hard", "difficult", "advanced", "intricate"]
+    category: "complex_coding"
+
+# Models considered "frontier/expensive" - triggers warning when recommended
+# These are the Big 3 (Google/Anthropic/OpenAI) flagship models
+frontier_models:
+  - "anthropic/claude-opus-5.5"
+  - "anthropic/claude-fable-5.2"
+  - "anthropic/claude-sonnet-5.5"
+  - "openai/gpt-6-luna"
+  - "openai/gpt-6.1-sol"
+  - "openai/gpt-6.2-astra"
+  - "openai/gpt-6.2-sol"
+  - "google/gemini-4-carbon"
+  - "google/gemini-4-neon"
+
+# Per-project model overrides (optional)
+# Example:
+# model_overrides:
+#   medium_coding:
+#     primary: "deepseek/deepseek-v4.1-flash-20261017"
+#     fallbacks: ["z-ai/glm-5.3-20260826"]

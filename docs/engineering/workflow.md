@@ -2,6 +2,16 @@
 
 Keep the Vue frontend in `frontend/` and the Express backend in `backend/`. Use strict TypeScript throughout. Use `PascalCase` for types and `camelCase` for functions and values. Name functions for their behavior and keep helpers private to their module until another module needs them. Follow the project glossary for household terms. [Domain docs](../agents/domain.md) · [V1 spec](https://github.com/AlessandroRoic/GroceryAgent/issues/1) · [TypeScript strict mode](https://www.typescriptlang.org/tsconfig/strict.html)
 
+## Agent workflows
+
+For AI agent interaction with issues, branches, PRs, reviews, and merges, see the [Agent workflows guide](../agents/agent-workflows.md). Key principles:
+
+- **Agents don't merge** — The maintainer merges manually after review.
+- **Agents propose, maintainer decides** — Agents create PRs, run checks, request reviews; maintainer approves.
+- **One issue = one branch = one PR (or a series)** — Keep scope tight.
+- **Document decisions** — Use ADRs for architecture, GLOSSARY.md for vocabulary.
+- **Verify before proposing** — Run all checks locally before pushing.
+
 ## Issue branches
 
 Before starting a new issue, create a dedicated branch from the latest remote default branch. Name it `<type>/<issue-number>-<short-kebab-case-slug>`, for example `feat/5-sqlite-migrations` or `docs/3-engineering-standards`. Keep commits and the PR for that issue on its dedicated branch. Resume the existing branch when continuing work on the same issue.
@@ -51,6 +61,8 @@ The local pre-commit hook blocks a commit when any of those checks fails. CI req
 4. The maintainer reviews the final diff and CI results and merges the PR manually. Agents leave the merge to the maintainer. A GitHub approval is available when the maintainer is eligible to submit one. [GitHub review rules](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews)
 
 See [open GroceryAgent PRs](https://github.com/AlessandroRoic/GroceryAgent/pulls) or run `gh pr list --state open` from the checkout. Drafts are still in progress. PRs marked ready are awaiting the maintainer's review.
+
+See [Agent workflows](../agents/agent-workflows.md#review-and-merge) for detailed steps and the [PR skill](https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md) for the PR body template.
 
 ### Hosted second review
 
