@@ -88,3 +88,52 @@ jobs:
         env:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+
+  pr-conventions:
+    name: PR conventions
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check branch name
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        shell: bash
+        run: |
+          if [[ "$HEAD_REF" == dependabot/* || "$HEAD_REF" == "$BASE_REF" ]]; then
+            echo "Branch name exempt: $HEAD_REF"
+            exit 0
+          fi
+          if [[ ! "$HEAD_REF" =~ ^(feat|fix|docs|refactor|test|chore|ci|perf|build|style|revert)/[1-9][0-9]*-[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
+            echo "::error::Name the branch <type>/<issue-number>-<short-kebab-case-slug>, using types: feat, fix, docs, refactor, test, chore, ci, perf, build, style, revert. Got '$HEAD_REF'."
+            exit 1
+          fi
+      - name: Check PR template
+        shell: bash
+        run: |
+          body_file=$(mktemp)
+          jq -r '.pull_request.body // "" | gsub("\r"; "")' "$GITHUB_EVENT_PATH" >"$body_file"
+          section() {
+            awk -v heading="## $1" '
+              $0 == heading { in_section = 1; next }
+              /^## / { in_section = 0 }
+              in_section
+            ' "$body_file" | grep -v '<!--' | grep -v '^[[:space:]]*$' || true
+          }
+          for title in "Summary" "What changed and why"; do
+            if [[ -z "$(section "$title")" ]]; then
+              echo "::error::Fill the '$title' section of the PR template."
+              exit 1
+            fi
+          done
+          required=$(grep -c '^- \[ \]' .github/pull_request_template.md)
+          checked=$(grep -ci '^- \[x\]' "$body_file" || true)
+          unchecked=$(grep -c '^- \[ \]' "$body_file" || true)
+          if [[ "$unchecked" != 0 || "$checked" -lt "$required" ]]; then
+            echo "::error::Tick all $required Verification boxes in the PR template. Checked: $checked, unticked: $unchecked."
+            exit 1
+          fi
