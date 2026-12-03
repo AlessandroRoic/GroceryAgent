@@ -5,9 +5,3 @@ packages:
 
 savePrefix: ""
 engineStrict: true
-
-hoistPattern:
-  - "type-fest"
-
-overrides:
-  "type-fest": "5.9.0"
