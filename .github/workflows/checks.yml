@@ -117,8 +117,25 @@ jobs:
         run: |
           body_file=$(mktemp)
           jq -r '.pull_request.body // "" | gsub("\r"; "")' "$GITHUB_EVENT_PATH" >"$body_file"
-          # Strip HTML comments entirely before parsing
-          awk '!/<!--/ { print } /<!--/ { in_comment=1 } in_comment { if (/-->/) { in_comment=0; next } next }' "$body_file" > "${body_file}.clean"
+          # Strip HTML comments, including multi-line and inline ones, before parsing
+          awk '
+            {
+              line = $0; out = ""
+              while (length(line) > 0) {
+                if (in_comment) {
+                  if (match(line, /-->/)) { line = substr(line, RSTART + RLENGTH); in_comment = 0 }
+                  else { line = "" }
+                } else if (match(line, /<!--/)) {
+                  out = out substr(line, 1, RSTART - 1)
+                  line = substr(line, RSTART + RLENGTH)
+                  in_comment = 1
+                } else {
+                  out = out line; line = ""
+                }
+              }
+              print out
+            }
+          ' "$body_file" > "${body_file}.clean"
           mv "${body_file}.clean" "$body_file"
           section() {
             awk -v heading="## $1" '

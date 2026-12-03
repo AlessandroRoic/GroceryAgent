@@ -28,7 +28,7 @@
 - [ ] Unit tests pass
 - [ ] Component tests pass
 - [ ] API/SQLite integration tests pass
-- [ ] Browser tests pass (if UI changed)
+- [ ] Browser tests pass
 - [ ] Build succeeds
 - [ ] PR size check passes (file count within Story points limit)
 
@@ -38,10 +38,10 @@
 
 ## Reviewer focus
 
-<!-- Point to a behavior, file, or trade-off worth a closer look. For visible changes, attach a screenshot or recording. Include phone-width or keyboard details where relevant. -->
+Point to a behavior, file, or trade-off worth a closer look. For visible changes, attach a screenshot or recording. Include phone-width or keyboard details where relevant.
 
 ## Risk and rollback
 
-<!-- Describe any migration, compatibility, or data risk. Explain how to recover and whether reverting the code leaves stored changes in place. -->
+Describe any migration, compatibility, or data risk. Explain how to recover and whether reverting the code leaves stored changes in place.
 
 -->

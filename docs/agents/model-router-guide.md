@@ -89,7 +89,8 @@ All Google/Anthropic/OpenAI flagships trigger ⚠ warning:
 @model-router "how to center a div?"           # FREE: recursive/flint-latest:free
 @model-router "write a test for auth"          # CHEAP: deepseek/deepseek-v4.1-flash-20261017
 @code-review                                   # MID: z-ai/glm-5.3-20260826
-@model-router "design a distributed system"    # FRONTIER: anthropic/claude-opus-5.5 (with ⚠ warning)
+@model-router "design a distributed system"    # MID: z-ai/glm-5.3-20260826 (planning_design)
+@codebase-design                               # FRONTIER: anthropic/claude-opus-5.5 (with ⚠ warning)
 ```
 
 ## Updating Config
