@@ -52,8 +52,6 @@ The local pre-commit hook blocks a commit when any of those checks fails. CI req
 
 See [open GroceryAgent PRs](https://github.com/AlessandroRoic/GroceryAgent/pulls) or run `gh pr list --state open` from the checkout. Drafts are still in progress. PRs marked ready are awaiting the maintainer's review.
 
-See [Agent workflows](../agents/agent-workflows.md#review-and-merge) for detailed steps and the [PR skill](https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md) for the PR body template.
-
 ### Hosted second review
 
 Enable the [cubic GitHub App](https://github.com/apps/cubic-dev-ai) for GroceryAgent alone on its free public-repository plan. Keep its check optional in GitHub branch rules. The [repository configuration](../../cubic.yaml) requests one review when a PR is ready and skips drafts. cubic reads that file only from the default branch, so a configuration change applies after it merges; until then, cubic uses its dashboard settings.
