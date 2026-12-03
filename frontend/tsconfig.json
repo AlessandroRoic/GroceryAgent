@@ -8,8 +8,7 @@
     "jsx": "preserve",
     "noEmit": true,
     "allowImportingTsExtensions": true,
-    "rewriteRelativeImportExtensions": false,
-    "skipLibCheck": true
+    "rewriteRelativeImportExtensions": false
   },
   "include": ["src/**/*.ts", "src/**/*.vue", "vite.config.ts"]
 }

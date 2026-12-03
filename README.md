@@ -7,7 +7,7 @@ One household's weekly planning, shopping, and inventory app. Vue and Express ha
 Install the Node version in `.node-version`, then run these commands from the repository root.
 
 ```sh
-npm install --global pnpm@12.21.0
+npm install --global pnpm@12.25.1
 pnpm install --frozen-lockfile
 pnpm dev
 ```
