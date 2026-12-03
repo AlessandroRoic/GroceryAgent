@@ -22,21 +22,22 @@
     "prepare": "husky"
   },
   "devDependencies": {
-    "@commitlint/cli": "21.2.4",
-    "@commitlint/config-conventional": "21.2.4",
-    "@playwright/test": "1.65.1",
-    "@types/node": "26.6.6",
-    "concurrently": "10.0.7",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11",
+    "concurrently": "10.1.0",
     "husky": "9.1.7",
-    "lint-staged": "17.6.1",
-    "oxfmt": "0.79.0",
-    "oxlint": "1.94.0",
-    "oxlint-tsgolint": "7.0.2007",
-    "typescript": "7.0.2"
+    "lint-staged": "17.6.3",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "postcss-html": "2.0.1",
+    "typescript": "6.0.3"
   },
   "engines": {
     "node": ">=26.13.1 <27",
-    "pnpm": "12.21.0"
+    "pnpm": "12.25.1"
   },
-  "packageManager": "pnpm@12.21.0"
+  "packageManager": "pnpm@12.25.1"
 }
