@@ -15,4 +15,4 @@ Implement the GroceryAgent issue the user provides, end to end.
 7. Push and open a draft PR with the template filled in: Primary issue, Summary, What changed and why, and every Verification box ticked.
 8. Stop there. Do not mark the PR ready and do not merge. If the user asked for follow-up, call the Skill tool with "pr-followup".
 
-The [engineering workflow](../../docs/engineering/workflow.md) is the source of truth for every rule above. Read it when a step is unclear or contested.
+The [engineering workflow](../../../docs/engineering/workflow.md) is the source of truth for every rule above. Read it when a step is unclear or contested.

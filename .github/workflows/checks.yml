@@ -117,12 +117,15 @@ jobs:
         run: |
           body_file=$(mktemp)
           jq -r '.pull_request.body // "" | gsub("\r"; "")' "$GITHUB_EVENT_PATH" >"$body_file"
+          # Strip HTML comments entirely before parsing
+          awk '!/<!--/ { print } /<!--/ { in_comment=1 } in_comment { if (/-->/) { in_comment=0; next } next }' "$body_file" > "${body_file}.clean"
+          mv "${body_file}.clean" "$body_file"
           section() {
             awk -v heading="## $1" '
               $0 == heading { in_section = 1; next }
               /^## / { in_section = 0 }
               in_section
-            ' "$body_file" | grep -v '<!--' | grep -v '^[[:space:]]*$' || true
+            ' "$body_file" | grep -v '^[[:space:]]*$' || true
           }
           for title in "Summary" "What changed and why"; do
             if [[ -z "$(section "$title")" ]]; then
@@ -130,9 +133,11 @@ jobs:
               exit 1
             fi
           done
+          # Scope checkbox counts to Verification section only
+          verification=$(section "Verification")
           required=$(grep -c '^- \[ \]' .github/pull_request_template.md)
-          checked=$(grep -ci '^- \[x\]' "$body_file" || true)
-          unchecked=$(grep -c '^- \[ \]' "$body_file" || true)
+          checked=$(echo "$verification" | grep -ci '^- \[x\]' || true)
+          unchecked=$(echo "$verification" | grep -c '^- \[ \]' || true)
           if [[ "$unchecked" != 0 || "$checked" -lt "$required" ]]; then
             echo "::error::Tick all $required Verification boxes in the PR template. Checked: $checked, unticked: $unchecked."
             exit 1
