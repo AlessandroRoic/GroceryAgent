@@ -2,15 +2,6 @@
 
 Keep the Vue frontend in `frontend/` and the Express backend in `backend/`. Use strict TypeScript throughout. Use `PascalCase` for types and `camelCase` for functions and values. Name functions for their behavior and keep helpers private to their module until another module needs them. Follow the project glossary for household terms. [Domain docs](../agents/domain.md) · [V1 spec](https://github.com/AlessandroRoic/GroceryAgent/issues/1) · [TypeScript strict mode](https://www.typescriptlang.org/tsconfig/strict.html)
 
-## Contribution workflow
-
-For the full contribution workflow (issues, branches, PRs, reviews, merges), see the [Contribution workflow guide](../agents/agent-workflows.md). Key principles:
-
-- **One issue = one branch = one PR (or a series)** — Keep scope tight.
-- **Document decisions** — Use ADRs for architecture, GLOSSARY.md for vocabulary.
-- **Verify before proposing** — Run all checks locally before pushing.
-- **Maintainer merges** — The maintainer reviews and merges manually after checks pass.
-
 ## Issue branches
 
 Before starting a new issue, create a dedicated branch from the latest remote default branch. Name it `<type>/<issue-number>-<short-kebab-case-slug>`, for example `feat/5-sqlite-migrations` or `docs/3-engineering-standards`. Keep commits and the PR for that issue on its dedicated branch. Resume the existing branch when continuing work on the same issue.

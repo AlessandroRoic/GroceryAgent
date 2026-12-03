@@ -12,18 +12,13 @@
 
 <!-- Describe the changes in more detail and explain why they were needed. -->
 
-## Evidence
+## Evidence (UI changes only)
 
-<!-- Concrete evidence that the change works. Show before and after. -->
+<!-- Screenshots or recordings showing the before/after for visual changes. -->
 
-**Before:** <!-- screenshot / failing test output / current behavior -->
+**Before:**
 
-**After:** <!-- screenshot / passing test output / new behavior -->
-
-<!-- Evidence tiers:
-- S-tier: Screenshots (visual changes)
-- A-tier: Test results, console output
-- B-tier: Manual verification steps -->
+**After:**
 
 ## Verification
 
@@ -36,18 +31,6 @@
 - [ ] Browser tests pass (if UI changed)
 - [ ] Build succeeds
 - [ ] PR size check passes (file count within Story points limit)
-
-## Merge assessment
-
-<!-- Based on the linked issue's Story points, determine merge readiness. -->
-
-**Story points:** <!-- 1, 2, 3, or 5 (from primary issue) -->
-
-**Auto-merge eligible:** <!-- yes/no - 1-2 points with all checks passing and no maintainer trial needed -->
-
-**Maintainer trial required:** <!-- yes/no - required for new/changed household workflows per workflow.md -->
-
-**Rollback plan:** <!-- How to revert if issues arise. Two-way door = revert commit. One-way door = data migration, schema change, external API. -->
 
 ---
 
