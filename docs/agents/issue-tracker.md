@@ -3,7 +3,7 @@
 Issues and specs live at https://github.com/AlessandroRoic/GroceryAgent/issues.
 Use the gh CLI from this repository.
 
-For the full agent workflow (issue → branch → PR → review → merge), see the [Agent workflows guide](agent-workflows.md).
+For the full contribution workflow (issue → branch → PR → review → merge), see the [Contribution workflow guide](agent-workflows.md).
 
 ## Operations
 

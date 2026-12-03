@@ -1,14 +1,13 @@
-# Agent Workflows
+# Contribution Workflow
 
-This guide documents how AI agents should interact with the GroceryAgent repository workflows: issues, branches, PRs, reviews, and merges.
+This guide documents how contributors (human or AI) should interact with the GroceryAgent repository: issues, branches, PRs, reviews, and merges.
 
 ## Principles
 
-- **Agents don't merge** — The maintainer merges manually after review.
-- **Agents propose, maintainer decides** — Agents create PRs, run checks, request reviews; maintainer approves.
 - **One issue = one branch = one PR (or a series)** — Keep scope tight.
 - **Document decisions** — Use ADRs for architecture, GLOSSARY.md for vocabulary.
 - **Verify before proposing** — Run all checks locally before pushing.
+- **Maintainer merges** — The maintainer reviews and merges manually after checks pass.
 
 ## Issue → Branch → PR Flow
 
@@ -31,7 +30,7 @@ git fetch origin
 git checkout -b <type>/<issue-number>-<short-kebab-slug> origin/main
 
 # Types: feat, fix, docs, refactor, test, chore
-# Example: feat/81-agent-workflows-docs
+# Example: feat/42-recipe-sharing
 ```
 
 ### 3. Implement the work
@@ -44,13 +43,6 @@ Follow the [engineering workflow](../engineering/workflow.md) and applicable sta
 - [Database guide](../engineering/database.md)
 - [API contracts](../engineering/contracts.md)
 
-Use skills for structured work:
-
-- `@implement` — Implement from spec/tickets (uses TDD)
-- `@tdd` — Test-driven development
-- `@codebase-design` — Design deep modules
-- `@domain-modeling` — Update GLOSSARY.md or ADRs
-
 ### 4. Run checks locally
 
 ```bash
@@ -59,8 +51,6 @@ npm run lint
 npm run typecheck
 npm run build
 npm run test
-npm run test:component
-npm run test:integration
 npm run test:browser
 ```
 
@@ -78,11 +68,9 @@ Fill in the [PR template](../../.github/pull_request_template.md) completely:
 - Primary issue number (with Story points set)
 - Summary (2 lines max)
 - What changed and why
-- Visual summary (pseudocode, call tree, component tree, file tree, Mermaid, or diff)
 - Evidence (before/after screenshots or test output)
 - Verification checklist
-- Merge Danger (Door + Blast Radius)
-- Agent review summary
+- Merge assessment (Story points, auto-merge eligibility, trial requirement, rollback plan)
 
 ### 6. Request reviews
 
@@ -94,7 +82,7 @@ gh pr ready
 
 Request reviews:
 
-- **Independent agent review**: `@code-review` skill (checks diff against issue + standards)
+- **Independent review**: Check diff against issue + standards (use `@code-review` skill if available)
 - **Hosted review**: `@cubic-dev-ai review this PR` (optional, free tier)
 - **Maintainer review**: Manual
 
@@ -102,22 +90,19 @@ Request reviews:
 
 - Fix blocking findings
 - Record non-blocking feedback in PR
-- Re-run checks and agent review after substantive fixes
+- Re-run checks and review after substantive fixes
 - Mark PR ready when review is clear of blockers
 
-## Agent Review Process
+## Review Process
 
-### Independent agent review (`@code-review`)
+### Independent review
 
 Run on every PR, including fixes and docs:
 
-```bash
-# The skill checks:
-# 1. Diff vs. linked issue (scope match)
-# 2. Engineering standards (file placement, naming, contract ownership)
-# 3. Conventional Comments format
-# 4. Blocking vs. non-blocking classification
-```
+1. Diff vs. linked issue (scope match)
+2. Engineering standards (file placement, naming, contract ownership)
+3. Conventional Comments format
+4. Blocking vs. non-blocking classification
 
 ### Hosted review (cubic / CodeRabbit)
 
@@ -135,7 +120,7 @@ Run on every PR, including fixes and docs:
 
 ### Conventional Comments
 
-Use in all reviews (human and agent):
+Use in all reviews:
 
 | Label        | Meaning                          |
 | ------------ | -------------------------------- |
@@ -146,20 +131,7 @@ Use in all reviews (human and agent):
 
 Mark as `blocking` or `non-blocking`.
 
-## PR Template Sections Explained
-
-### Visual Summary
-
-Pick **one** that makes the key point clear:
-
-| Type           | Use when                            |
-| -------------- | ----------------------------------- |
-| Pseudocode     | Logic/algorithm change              |
-| Call tree      | Runtime control flow change         |
-| Component tree | UI structure change                 |
-| File tree      | File responsibility/layout change   |
-| Mermaid        | Component interaction/data flow     |
-| Diff           | Point is what changes, shape exists |
+## PR Template Sections
 
 ### Evidence
 
@@ -169,19 +141,19 @@ Pick **one** that makes the key point clear:
 | A-tier | Test results, console output |
 | B-tier | Manual verification steps    |
 
-### Merge Danger
+### Merge Assessment
 
-| Door      | Meaning                                                                    |
-| --------- | -------------------------------------------------------------------------- |
-| `two-way` | Cheap to roll back (revert commit)                                         |
-| `one-way` | Destructive, hard to reverse (data migration, schema change, external API) |
+Based on the linked issue's **Story points**:
 
-| Blast Radius | Example                                    |
-| ------------ | ------------------------------------------ |
-| `local`      | Single component/module                    |
-| `feature`    | Entire feature area                        |
-| `system`     | Cross-cutting (auth, DB schema, contracts) |
-| `external`   | Consumers, mobile, third-party             |
+| Story points | Auto-merge eligible      | Maintainer trial                          |
+| ------------ | ------------------------ | ----------------------------------------- |
+| 1-2          | Yes (if all checks pass) | No                                        |
+| 3-5          | No                       | Yes (for new/changed household workflows) |
+
+**Rollback plan:**
+
+- **Two-way door**: Cheap to roll back (revert commit)
+- **One-way door**: Destructive, hard to reverse (data migration, schema change, external API)
 
 ## Branch Naming
 
@@ -227,32 +199,14 @@ CI blocks PRs exceeding the limit. Options:
 - Update Story points with maintainer agreement
 - Size exception: `/approve-pr-size <head SHA>` in PR comment
 
-## Skills Reference
-
-| Skill             | Purpose                           | When to use         |
-| ----------------- | --------------------------------- | ------------------- |
-| `implement`       | Implement from spec/tickets (TDD) | New feature/fix     |
-| `tdd`             | Test-driven development           | Any code change     |
-| `code-review`     | Independent review                | Every PR            |
-| `codebase-design` | Design deep modules               | New module/seam     |
-| `domain-modeling` | Update GLOSSARY/ADRs              | New terms/decisions |
-| `pr`              | Write PR body                     | Creating PR         |
-| `grilling`        | Stress-test a plan                | Before implementing |
-| `prototype`       | Throwaway prototype               | Design exploration  |
-| `diagnosing-bugs` | Debug hard issues                 | Regression/failure  |
-| `research`        | Investigate against sources       | Unknown territory   |
-| `model-router`    | Pick best OpenRouter model        | Any task            |
-
 ## Common Pitfalls
 
-| Pitfall                | Prevention                                        |
-| ---------------------- | ------------------------------------------------- |
-| PR too large           | Check Story points early; split if needed         |
-| Missing visual summary | Use PR template; pick one diagram type            |
-| No evidence            | Run tests; capture before/after                   |
-| Agent merges           | Never merge; leave to maintainer                  |
-| Secrets in code        | Use `.env.example`; real secrets outside checkout |
-| Skipping checks        | Pre-commit hook blocks; CI requires all           |
+| Pitfall         | Prevention                                        |
+| --------------- | ------------------------------------------------- |
+| PR too large    | Check Story points early; split if needed         |
+| No evidence     | Run tests; capture before/after                   |
+| Secrets in code | Use `.env.example`; real secrets outside checkout |
+| Skipping checks | Pre-commit hook blocks; CI requires all           |
 
 ## Quick Reference Commands
 

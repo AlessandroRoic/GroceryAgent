@@ -2,15 +2,14 @@
 
 Keep the Vue frontend in `frontend/` and the Express backend in `backend/`. Use strict TypeScript throughout. Use `PascalCase` for types and `camelCase` for functions and values. Name functions for their behavior and keep helpers private to their module until another module needs them. Follow the project glossary for household terms. [Domain docs](../agents/domain.md) · [V1 spec](https://github.com/AlessandroRoic/GroceryAgent/issues/1) · [TypeScript strict mode](https://www.typescriptlang.org/tsconfig/strict.html)
 
-## Agent workflows
+## Contribution workflow
 
-For AI agent interaction with issues, branches, PRs, reviews, and merges, see the [Agent workflows guide](../agents/agent-workflows.md). Key principles:
+For the full contribution workflow (issues, branches, PRs, reviews, merges), see the [Contribution workflow guide](../agents/agent-workflows.md). Key principles:
 
-- **Agents don't merge** — The maintainer merges manually after review.
-- **Agents propose, maintainer decides** — Agents create PRs, run checks, request reviews; maintainer approves.
 - **One issue = one branch = one PR (or a series)** — Keep scope tight.
 - **Document decisions** — Use ADRs for architecture, GLOSSARY.md for vocabulary.
 - **Verify before proposing** — Run all checks locally before pushing.
+- **Maintainer merges** — The maintainer reviews and merges manually after checks pass.
 
 ## Issue branches
 
