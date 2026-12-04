@@ -33,7 +33,7 @@ section() {
     $0 == heading { in_section = 1; next }
     /^## / { in_section = 0 }
     in_section
-  ' "$body_file" | grep -v '^[[:space:]]*$' || true
+  ' "${2:-$body_file}" | grep -v '^[[:space:]]*$' || true
 }
 for title in "Summary" "What changed and why"; do
   if [[ -z "$(section "$title")" ]]; then
@@ -43,7 +43,7 @@ for title in "Summary" "What changed and why"; do
 done
 # Scope checkbox counts to Verification section only
 verification=$(section "Verification")
-required=$(grep -c '^- \[ \]' "$template")
+required=$(section "Verification" "$template" | grep -c '^- \[ \]' || true)
 checked=$(echo "$verification" | grep -ci '^- \[x\]' || true)
 unchecked=$(echo "$verification" | grep -c '^- \[ \]' || true)
 if [[ "$unchecked" != 0 || "$checked" -lt "$required" ]]; then
