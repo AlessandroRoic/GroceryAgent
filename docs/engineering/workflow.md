@@ -19,7 +19,7 @@ Make each PR one independently reviewable and revertible change. Link one primar
 | `3`          |                           30 |
 | `5`          |                           50 |
 
-Count the files in the PR diff against its target branch, including additions, edits, deletions, tests, docs, generated files, and lockfiles. Count a rename once. CI blocks a PR with a missing or invalid primary issue, a missing or ambiguous estimate, or a file count above the cap. It reports the estimate, count, and limit. Refresh the required size check when the diff, issue reference, or estimate changes, including field changes made without pushing a commit. If the PR exceeds the cap, split the work or use one of the following options:
+Count the files in the PR diff against its target branch, including additions, edits, deletions, tests, docs, generated files, and lockfiles. Count a rename once. CI blocks a PR with a missing or invalid primary issue, a closing reference that does not match the primary issue, a missing or ambiguous estimate, or a file count above the cap. It reports the estimate, count, and limit. Refresh the required size check when the diff, issue reference, or estimate changes, including field changes made without pushing a commit. If the PR exceeds the cap, split the work or use one of the following options:
 
 - **Scope changed.** Update the primary issue’s Story points field with the maintainer’s agreement. Re-run the failed PR size job to read the new estimate and apply its usual cap.
 - **Size exception.** For a specific diff the repository owner accepts, copy the entire `/approve-pr-size <full head SHA>` line from the failed check into a standalone PR comment, then re-run the failed job. CI records the approval link in its output. A new commit requires a fresh approval. For example, this lets the owner accept 53 files on a 5-point issue while keeping the usual limit at 50.
@@ -47,12 +47,12 @@ The local pre-commit hook blocks a commit when any of those checks fails. CI req
 
 ## Review and merge
 
-1. Open work in progress as a draft and fill in the [PR template](../../.github/pull_request_template.md). Keep the primary issue open while further PRs or a hands-on trial are pending.
+1. Open the PR and fill in the [PR template](../../.github/pull_request_template.md). Add `Fixes #NN` in the Merge outcome section only when the PR completes the issue; leave it out while further PRs or a hands-on trial are pending, so GitHub keeps the issue open.
 2. Run an independent agent review for every PR, including fixes and docs. Have the reviewer check the diff against the linked issue and the applicable engineering standards, including file placement, naming, and ownership of any changed contract. Use [Conventional Comments](https://conventionalcomments.org/) in human and agent reviews. Label the intent, such as `issue`, `suggestion`, `question`, or `nitpick`. Mark feedback as blocking or non-blocking where it affects readiness. Describe the impact and resolution for blockers.
-3. Fix blocking findings, record remaining non-blocking feedback in the PR, and rerun the checks and independent review after substantive fixes. Mark the PR ready for the maintainer once the review is clear of blockers and required checks pass.
+3. Ask the maintainer which findings to fix. Fix those, rerun the checks and independent review, and wait for the PR checks to pass. Once all reviews are done, ask whether the PR completes the primary issue; if yes, add `Fixes #NN` in the Merge outcome section.
 4. The maintainer reviews the final diff and CI results and merges the PR manually. Agents leave the merge to the maintainer. A GitHub approval is available when the maintainer is eligible to submit one. [GitHub review rules](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews)
 
-See [open GroceryAgent PRs](https://github.com/AlessandroRoic/GroceryAgent/pulls) or run `gh pr list --state open` from the checkout. Drafts are still in progress. PRs marked ready are awaiting the maintainer's review.
+See [open GroceryAgent PRs](https://github.com/AlessandroRoic/GroceryAgent/pulls) or run `gh pr list --state open` from the checkout. Open PRs are awaiting the maintainer's review.
 
 ### Hosted second review
 

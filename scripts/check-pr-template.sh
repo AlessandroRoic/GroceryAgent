@@ -41,6 +41,21 @@ for title in "Summary" "What changed and why"; do
     exit 1
   fi
 done
+# The primary issue is required, and every closing reference in the body
+# must point at it so GitHub cannot close a different issue on merge.
+primary_section=$(section "Primary issue")
+primary_issue=$(echo "$primary_section" | grep -E '^#[1-9][0-9]*$' | head -n1 || true)
+if [[ -z "$primary_issue" ]]; then
+  echo "::error::Enter #number under Primary issue in the PR template."
+  exit 1
+fi
+closes_issues=$(grep -Eio '(^|[^[:alnum:]_])(close[sd]?|fix(e[sd])?|resolve[sd]?)[[:space:]]+#[1-9][0-9]*' "$body_file" | grep -Eo '#[1-9][0-9]*' || true)
+for closing_ref in $closes_issues; do
+  if [[ "$closing_ref" != "$primary_issue" ]]; then
+    echo "::error::The closing reference $closing_ref must match the primary issue $primary_issue."
+    exit 1
+  fi
+done
 # Scope checkbox counts to Verification section only
 verification=$(section "Verification")
 required=$(section "Verification" "$template" | grep -c '^- \[ \]' || true)
