@@ -68,22 +68,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
-        run: |
-          issue=$(jq -er '.pull_request.body | gsub("\r"; "") | capture("(?m)^## Primary issue[ \\t]*\\n\\s*#(?<id>[1-9][0-9]*)[ \\t]*$").id' "$GITHUB_EVENT_PATH") || { echo "::error::Enter #number under Primary issue in the PR template."; exit 1; }
-          points=$(gh api "repos/$GITHUB_REPOSITORY/issues/$issue/issue-field-values" --paginate --slurp |
-            jq -er 'flatten | map(select(.issue_field_name == "Story points" and .data_type == "single_select")) | if length == 1 then .[0].single_select_option.name else empty end | select(. == "1" or . == "2" or . == "3" or . == "5")') || { echo "::error::Set the Story points field on issue #$issue to 1, 2, 3, or 5."; exit 1; }
-          echo "STORY_POINTS=$points" >> "$GITHUB_ENV"
+        run: bash scripts/read-issue-estimate.sh
       - name: Check for repository owner size approval
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         shell: bash
-        run: |
-          approval=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments?per_page=100" --paginate --slurp |
-            jq -r --arg owner "$GITHUB_REPOSITORY_OWNER" --arg command "/approve-pr-size $PR_HEAD_SHA" '
-              flatten | map(select(.user.login == $owner and .body == $command)) | last | .html_url // empty')
-          echo "SIZE_APPROVAL_URL=$approval" >> "$GITHUB_ENV"
+        run: bash scripts/check-size-approval.sh
       - run: node scripts/check-pr-size.ts
         env:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -103,59 +95,7 @@ jobs:
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
           BASE_REF: ${{ github.event.pull_request.base.ref }}
         shell: bash
-        run: |
-          if [[ "$HEAD_REF" == dependabot/* || "$HEAD_REF" == "$BASE_REF" ]]; then
-            echo "Branch name exempt: $HEAD_REF"
-            exit 0
-          fi
-          if [[ ! "$HEAD_REF" =~ ^(feat|fix|docs|refactor|test|chore|ci|perf|build|style|revert)/[1-9][0-9]*-[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
-            echo "::error::Name the branch <type>/<issue-number>-<short-kebab-case-slug>, using types: feat, fix, docs, refactor, test, chore, ci, perf, build, style, revert. Got '$HEAD_REF'."
-            exit 1
-          fi
+        run: bash scripts/check-branch-name.sh
       - name: Check PR template
         shell: bash
-        run: |
-          body_file=$(mktemp)
-          jq -r '.pull_request.body // "" | gsub("\r"; "")' "$GITHUB_EVENT_PATH" >"$body_file"
-          # Strip HTML comments, including multi-line and inline ones, before parsing
-          awk '
-            {
-              line = $0; out = ""
-              while (length(line) > 0) {
-                if (in_comment) {
-                  if (match(line, /-->/)) { line = substr(line, RSTART + RLENGTH); in_comment = 0 }
-                  else { line = "" }
-                } else if (match(line, /<!--/)) {
-                  out = out substr(line, 1, RSTART - 1)
-                  line = substr(line, RSTART + RLENGTH)
-                  in_comment = 1
-                } else {
-                  out = out line; line = ""
-                }
-              }
-              print out
-            }
-          ' "$body_file" > "${body_file}.clean"
-          mv "${body_file}.clean" "$body_file"
-          section() {
-            awk -v heading="## $1" '
-              $0 == heading { in_section = 1; next }
-              /^## / { in_section = 0 }
-              in_section
-            ' "$body_file" | grep -v '^[[:space:]]*$' || true
-          }
-          for title in "Summary" "What changed and why"; do
-            if [[ -z "$(section "$title")" ]]; then
-              echo "::error::Fill the '$title' section of the PR template."
-              exit 1
-            fi
-          done
-          # Scope checkbox counts to Verification section only
-          verification=$(section "Verification")
-          required=$(grep -c '^- \[ \]' .github/pull_request_template.md)
-          checked=$(echo "$verification" | grep -ci '^- \[x\]' || true)
-          unchecked=$(echo "$verification" | grep -c '^- \[ \]' || true)
-          if [[ "$unchecked" != 0 || "$checked" -lt "$required" ]]; then
-            echo "::error::Tick all $required Verification boxes in the PR template. Checked: $checked, unticked: $unchecked."
-            exit 1
-          fi
+        run: bash scripts/check-pr-template.sh

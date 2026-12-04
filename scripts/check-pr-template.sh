@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root=$(git rev-parse --show-toplevel)
+template="$repo_root/.github/pull_request_template.md"
+body_file=$(mktemp)
+trap 'rm -f "$body_file" "${body_file}.clean"' EXIT
+
+jq -r '.pull_request.body // "" | gsub("\r"; "")' "$GITHUB_EVENT_PATH" >"$body_file"
+# Strip HTML comments, including multi-line and inline ones, before parsing
+awk '
+  {
+    line = $0; out = ""
+    while (length(line) > 0) {
+      if (in_comment) {
+        if (match(line, /-->/)) { line = substr(line, RSTART + RLENGTH); in_comment = 0 }
+        else { line = "" }
+      } else if (match(line, /<!--/)) {
+        out = out substr(line, 1, RSTART - 1)
+        line = substr(line, RSTART + RLENGTH)
+        in_comment = 1
+      } else {
+        out = out line; line = ""
+      }
+    }
+    gsub(/^[ \t]+|[ \t]+$/, "", out)
+    print out
+  }
+' "$body_file" > "${body_file}.clean"
+mv "${body_file}.clean" "$body_file"
+section() {
+  awk -v heading="## $1" '
+    $0 == heading { in_section = 1; next }
+    /^## / { in_section = 0 }
+    in_section
+  ' "$body_file" | grep -v '^[[:space:]]*$' || true
+}
+for title in "Summary" "What changed and why"; do
+  if [[ -z "$(section "$title")" ]]; then
+    echo "::error::Fill the '$title' section of the PR template."
+    exit 1
+  fi
+done
+# Scope checkbox counts to Verification section only
+verification=$(section "Verification")
+required=$(grep -c '^- \[ \]' "$template")
+checked=$(echo "$verification" | grep -ci '^- \[x\]' || true)
+unchecked=$(echo "$verification" | grep -c '^- \[ \]' || true)
+if [[ "$unchecked" != 0 || "$checked" -lt "$required" ]]; then
+  echo "::error::Tick all $required Verification boxes in the PR template. Checked: $checked, unticked: $unchecked."
+  exit 1
+fi
