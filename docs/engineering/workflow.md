@@ -2,7 +2,7 @@
 
 Keep the Vue frontend in `frontend/` and the Express backend in `backend/`. Use strict TypeScript throughout. Use `PascalCase` for types and `camelCase` for functions and values. Name functions for their behavior and keep helpers private to their module until another module needs them. Follow the project glossary for household terms. [Domain docs](../agents/domain.md) · [V1 spec](https://github.com/AlessandroRoic/GroceryAgent/issues/1) · [TypeScript strict mode](https://www.typescriptlang.org/tsconfig/strict.html)
 
-Agents implement issues and address PR feedback with the [`implement-project`](../../.agents/skills/implement-project/SKILL.md) and [`pr-followup`](../../.agents/skills/pr-followup/SKILL.md) skills. Update those skills when changing the steps in this document.
+Agents implement issues and address PR feedback with the [`implement-scoped`](../../.agents/skills/implement-scoped/SKILL.md) and [`pr-followup`](../../.agents/skills/pr-followup/SKILL.md) skills. Update those skills when changing the steps in this document.
 
 ## Issue branches
 
@@ -47,16 +47,16 @@ The local pre-commit hook blocks a commit when any of those checks fails. CI req
 
 ## Review and merge
 
-1. Open the PR and fill in the [PR template](../../.github/pull_request_template.md). Add `Fixes #NN` in the Merge outcome section only when the PR completes the issue; leave it out while further PRs or a hands-on trial are pending, so GitHub keeps the issue open.
+1. Open the PR and fill in the [PR template](../../.github/pull_request_template.md). Add `Resolves #NN` in the Merge outcome section only when the PR completes the issue; leave it out while further PRs or a hands-on trial are pending, so GitHub keeps the issue open.
 2. Run an independent agent review for every PR, including fixes and docs. Have the reviewer check the diff against the linked issue and the applicable engineering standards, including file placement, naming, and ownership of any changed contract. Use [Conventional Comments](https://conventionalcomments.org/) in human and agent reviews. Label the intent, such as `issue`, `suggestion`, `question`, or `nitpick`. Mark feedback as blocking or non-blocking where it affects readiness. Describe the impact and resolution for blockers.
-3. Ask the maintainer which findings to fix. Fix those, record remaining non-blocking feedback in the PR, rerun the checks and independent review, and wait for the PR checks to pass. Once all reviews are done, ask whether the PR completes the primary issue; if yes, add `Fixes #NN` in the Merge outcome section.
+3. Ask the maintainer which findings to fix. Fix those, record remaining non-blocking feedback in the PR, rerun the checks and independent review, and wait for the PR checks to pass. Once all reviews are done, ask whether the PR completes the primary issue; if yes, add `Resolves #NN` in the Merge outcome section.
 4. The maintainer reviews the final diff and CI results and merges the PR manually. Agents leave the merge to the maintainer. A GitHub approval is available when the maintainer is eligible to submit one. [GitHub review rules](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews)
 
-See [open GroceryAgent PRs](https://github.com/AlessandroRoic/GroceryAgent/pulls) or run `gh pr list --state open` from the checkout. Open PRs are awaiting the maintainer's review.
+Run `gh pr list --state open` from the checkout. Open PRs are awaiting the maintainer's review.
 
 ### Hosted second review
 
-Enable the [cubic GitHub App](https://github.com/apps/cubic-dev-ai) for GroceryAgent alone on its free public-repository plan. Keep its check optional in GitHub branch rules. The [repository configuration](../../cubic.yaml) requests one review when a PR is ready and skips drafts. cubic reads that file only from the default branch, so a configuration change applies after it merges; until then, cubic uses its dashboard settings.
+[cubic GitHub App](https://github.com/apps/cubic-dev-ai) is enabled in this repo for GroceryAgent alone on its free public-repository plan. Keep its check optional in GitHub branch rules. The [repository configuration](../../cubic.yaml) requests one review when a PR is ready and skips drafts. cubic reads that file only from the default branch, so a configuration change applies after it merges; until then, cubic uses its dashboard settings.
 
 After pushing fixes, comment `@cubic-dev-ai incremental review` to review only the new changes, or `@cubic-dev-ai review this PR` for a full pass. Agents ask the maintainer before requesting a cubic review or posting a challenge.
 
@@ -64,6 +64,6 @@ To challenge a finding, reply in its thread and mention `@cubic-dev-ai`. Ask for
 
 If cubic reaches a free usage limit or is unavailable, install [CodeRabbit](https://github.com/apps/coderabbitai) for GroceryAgent when first needed. While the repository has fewer than ten stars, trigger each review manually with `@coderabbitai review` on the PR. Reply to its inline findings for clarification and apply any fixes yourself. If both services are unavailable, proceed with the independent review and required checks above. [CodeRabbit review triggers](https://kb.coderabbit.ai/articles/8856795235-how-do-i-activate-coderabbit-pro-for-my-open-source-project)
 
-### Local agents
+### Local agents rules
 
 The repository ships rules for the coding agents used here. [OpenCode](../../opencode.jsonc) denies secret and credential paths, blocks files outside the checkout, and asks before commits, pushes, PR or issue changes, and review requests. [Codex](../../.codex/config.toml) runs in the `workspace-write` sandbox with on-request approvals, no network, and [command rules](../../.codex/rules/default.rules) that prompt for the same actions. Codex loads project configuration only for trusted projects, and both tools accept command-line overrides, so treat the rules as accident prevention rather than a boundary. Keep real secrets outside the checkout; that is the part no agent setting can weaken.
