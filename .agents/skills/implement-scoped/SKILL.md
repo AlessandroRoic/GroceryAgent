@@ -11,7 +11,7 @@ Implement the issue the user provides, end to end.
 3. Call the Skill tool with "tdd" where possible, at pre-agreed seams.
 4. Run `pnpm run check` before opening the PR and again after any substantive review fixes.
 5. Commit with Conventional Commits.
-6. Call the Skill tool with "code-review". Classify findings as blocking or non-blocking. Ask the user which findings to fix, fix them, commit, record remaining non-blocking feedback in the PR, and rerun the independent review.
+6. Call the Skill tool with "code-review". Classify findings as blocking or non-blocking. Ask the user which findings to fix and wait for the response. Fix the selected findings, commit, record remaining non-blocking feedback in the PR, and rerun the independent review.
 7. Push and open a PR with the template filled in.
 8. Stop there. Do not merge. If the user asked for follow-up, call the Skill tool with "pr-followup".
 

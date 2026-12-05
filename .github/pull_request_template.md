@@ -6,7 +6,7 @@
 
 ## Merge outcome
 
-<!-- Optional. Add `Fixes #NN` with the primary issue number only when this PR completes the issue; GitHub then closes the issue as completed on merge. Leave this section empty while further PRs or a hands-on trial are pending. -->
+<!-- Optional. Add `Resolves #NN` with the primary issue number only when this PR completes the issue; GitHub then closes the issue as completed on merge. Leave this section empty while further PRs or a hands-on trial are pending. -->
 
 ## Summary
 

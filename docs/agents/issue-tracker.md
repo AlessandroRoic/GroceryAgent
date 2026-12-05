@@ -14,7 +14,7 @@ Use the gh CLI from this repository.
 - Comment: gh issue comment <number> --body-file <path>
 - Label: gh issue edit <number> --add-label "<label>"
 - Remove label: gh issue edit <number> --remove-label "<label>"
-- Close as completed: when a merged PR finishes the issue, put `Fixes #<number>` in the PR's Merge outcome section so GitHub closes it as completed. To close by hand, post the explanation as a comment, then run gh issue close <number> --reason completed.
+- Close as completed: when a merged PR finishes the issue, put `Resolves #<number>` in the PR's Merge outcome section so GitHub closes it as completed. To close by hand, post the explanation as a comment, then run gh issue close <number> --reason completed.
 - Close as not planned: post the explanation as a comment, then run gh issue close <number> --reason "not planned".
 
 Use a temporary UTF-8 file for multiline bodies and comments.
