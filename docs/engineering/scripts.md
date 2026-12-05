@@ -6,8 +6,9 @@ Deterministic commands for repeated workflow steps. Run these instead of restati
 | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------ |
 | `pnpm run branch-name -- <type> <issue>`                          | Create `<type>/<issue>-<slug>` from the issue title. `--no-create` prints the name. | Local        |
 | `pnpm run check:commit -- "<message>"`                            | Validate a Conventional Commit message. `--last` checks `HEAD`.                     | Local        |
+| `pnpm run check:fast`                                             | Run the pre-commit steps with quiet output.                                         | Local        |
 | `pnpm run check:names`                                            | Enforce file names with `ls-lint`.                                                  | Local and CI |
-| `pnpm run check:quiet [--only <step>] [--all]`                    | Run the check steps with one line each and failing output only.                     | Local        |
+| `pnpm run check:quiet [--only <step>]... [--all]`                 | Run the check steps with one line each and failing output only.                     | Local        |
 | `pnpm run pr-comments [--pr <number>] [--include-issue-comments]` | List unresolved inline review threads with the changed lines and latest comment.    | Local        |
 | `pnpm run pr-size [--points <n>]`                                 | Compare the branch diff with the issue's Story points limit.                        | Local        |
 | `pnpm run test:changed`                                           | Run frontend tests affected by the current diff.                                    | Local        |
@@ -26,7 +27,7 @@ Deterministic commands for repeated workflow steps. Run these instead of restati
 
 ## Checks
 
-`pnpm run check:quiet` runs the steps in the `check` script from `package.json`. It stops at the first failure and prints the last 50 lines of that step. Use `--all` to continue after a failure and `--only <step>` to run one step while iterating; the step names are `format:check`, `check:names`, `lint`, `typecheck`, `test`, `build`, and `test:browser`. `pnpm run check` remains the full command for CI and humans.
+`pnpm run check:quiet` runs the steps in the `check` script from `package.json`. It stops at the first failure and prints the last 50 lines of that step. Use `--all` to continue after a failure and `--only <step>` to run selected steps, separating them with commas or repeating the flag; the step names are `format:check`, `check:names`, `lint`, `typecheck`, `test`, `build`, and `test:browser`. `pnpm run check` remains the full command for CI and humans. `pnpm run check:fast` runs `format:check`, `check:names`, `lint`, and `typecheck` for the pre-commit hook; the pre-push hook runs the full suite.
 
 TypeScript checks use the incremental cache from `tsconfig.json`. `pnpm run test:changed` runs only the frontend tests affected by the diff against `origin/master`; fetch first.
 

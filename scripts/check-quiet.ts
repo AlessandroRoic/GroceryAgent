@@ -23,32 +23,36 @@ function stepsFromPackage(): Step[] {
 }
 
 export function parseArgs(argv: readonly string[]): {
-  only: string | null;
+  only: string[];
   all: boolean;
 } {
   const args = stripLeadingDoubleDash(argv);
   const steps = stepsFromPackage();
-  let only: string | null = null;
+  const stepNames = steps.map((step) => step.name);
+  const only: string[] = [];
   let all = false;
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index];
     if (arg === "--all") {
       all = true;
     } else if (arg === "--only") {
-      const value = args[index + 1];
-      if (!value) {
-        throw new Error(`--only needs one of: ${steps.map((step) => step.name).join(", ")}.`);
+      const names = (args[index + 1] ?? "")
+        .split(",")
+        .map((name) => name.trim())
+        .filter((name) => name.length > 0);
+      if (names.length === 0) {
+        throw new Error(`--only needs one of: ${stepNames.join(", ")}.`);
       }
-      only = value;
+      for (const name of names) {
+        if (!stepNames.includes(name)) {
+          throw new Error(`Unknown step: ${name}. Use one of: ${stepNames.join(", ")}.`);
+        }
+        only.push(name);
+      }
       index += 1;
     } else {
       throw new Error(`Unknown argument: ${arg ?? ""}`);
     }
-  }
-  if (only && !steps.some((step) => step.name === only)) {
-    throw new Error(
-      `Unknown step: ${only}. Use one of: ${steps.map((step) => step.name).join(", ")}.`,
-    );
   }
   return { only, all };
 }
@@ -80,7 +84,7 @@ function runStep(step: Step): boolean {
 function main(): void {
   const { only, all } = parseArgs(process.argv.slice(2));
   const steps = stepsFromPackage();
-  const selected = only ? steps.filter((step) => step.name === only) : steps;
+  const selected = only.length > 0 ? steps.filter((step) => only.includes(step.name)) : steps;
   let failed = 0;
   for (const step of selected) {
     if (!runStep(step)) {

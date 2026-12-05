@@ -34,6 +34,7 @@ Run these instead of restating the rule. See [agent scripts](docs/engineering/sc
 - Commit message: `pnpm run check:commit -- "<message>"`
 - PR comments: `pnpm run pr-comments`
 - Checks: `pnpm run check:quiet`
+- Fast checks: `pnpm run check:fast`
 - File names: `pnpm run check:names`
 - PR size: `pnpm run pr-size`
 - Changed tests: `pnpm run test:changed`

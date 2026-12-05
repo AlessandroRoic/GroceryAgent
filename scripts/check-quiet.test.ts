@@ -4,14 +4,32 @@ import test from "node:test";
 import { lastLines, parseArgs } from "./check-quiet.ts";
 
 await test("parseArgs defaults to all steps", () => {
-  assert.deepEqual(parseArgs([]), { only: null, all: false });
+  assert.deepEqual(parseArgs([]), { only: [], all: false });
 });
 
 await test("parseArgs reads --only and --all", () => {
   assert.deepEqual(parseArgs(["--only", "typecheck", "--all"]), {
-    only: "typecheck",
+    only: ["typecheck"],
     all: true,
   });
+});
+
+await test("parseArgs reads repeated --only flags", () => {
+  assert.deepEqual(parseArgs(["--only", "format:check", "--only", "typecheck"]), {
+    only: ["format:check", "typecheck"],
+    all: false,
+  });
+});
+
+await test("parseArgs reads comma-separated --only steps", () => {
+  assert.deepEqual(parseArgs(["--only", "format:check, lint"]), {
+    only: ["format:check", "lint"],
+    all: false,
+  });
+});
+
+await test("parseArgs rejects an empty --only list", () => {
+  assert.throws(() => parseArgs(["--only", ","]), /--only needs one of/);
 });
 
 await test("parseArgs rejects an unknown step", () => {

@@ -29,7 +29,7 @@ Scaffolding wires up the following checks using the same commands locally and in
 - Unit tests, Vue component tests, API and SQLite integration tests, and automated browser tests. API tests verify the shared HTTP contract and that manual edits and approved drafts apply the same grocery rules.
 - The Vue component line limit defined in the [frontend guide](frontend.md).
 
-Run `pnpm run check` to execute all checks locally. Agents can use `pnpm run check:quiet` for one line per step and failing output only. The local pre-commit hook blocks a commit when any of those checks fails. CI requires them and the PR size check to pass before merge. Use isolated test data and controlled external responses so the required checks run without provider credentials.
+Run `pnpm run check` to execute all checks locally. Agents can use `pnpm run check:quiet` for one line per step and failing output only. The local pre-commit hook runs `pnpm run check:fast` (formatting, file names, linting, and type checking), and the pre-push hook runs the full suite. CI requires the full suite and the PR size check to pass before merge. Use isolated test data and controlled external responses so the required checks run without provider credentials.
 
 ## Browser tests and acceptance
 

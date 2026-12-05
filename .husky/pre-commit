@@ -1,1 +1,1 @@
-pnpm exec lint-staged --concurrent false && pnpm run check:quiet
+pnpm exec lint-staged --concurrent false && pnpm run check:fast

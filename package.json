@@ -8,6 +8,7 @@
     "build": "pnpm --filter @grocery-agent/backend build && pnpm --filter @grocery-agent/frontend build",
     "check": "pnpm run format:check && pnpm run check:names && pnpm run lint && pnpm run typecheck && pnpm test && pnpm run build && pnpm run test:browser",
     "check:commit": "node scripts/check-commit.ts",
+    "check:fast": "node scripts/check-quiet.ts --only format:check,check:names,lint,typecheck",
     "check:names": "ls-lint",
     "check:quiet": "node scripts/check-quiet.ts",
     "dev": "concurrently --kill-others --names backend,frontend \"pnpm run dev:backend\" \"pnpm run dev:frontend\"",
