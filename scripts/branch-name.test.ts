@@ -41,3 +41,7 @@ await test("parseArgs accepts --no-create", () => {
 await test("parseArgs rejects an unknown type", () => {
   assert.throws(() => parseArgs(["nope", "88"]), /Use a branch type/);
 });
+
+await test("parseArgs rejects an unknown flag", () => {
+  assert.throws(() => parseArgs(["feat", "88", "--no-creat"]), /Unknown argument/);
+});

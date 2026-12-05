@@ -1,5 +1,4 @@
-import { execFileSync } from "node:child_process";
-import { pathToFileURL } from "node:url";
+import { gh, isMain, isRecord, stripLeadingDoubleDash } from "./lib.ts";
 
 export type ReviewThread = {
   id: string;
@@ -21,9 +20,11 @@ export type IssueComment = {
   url: string;
 };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
+type PullRequestRef = {
+  owner: string;
+  repo: string;
+  number: number;
+};
 
 function asRecord(value: unknown): Record<string, unknown> {
   if (!isRecord(value)) {
@@ -57,9 +58,13 @@ function asBoolean(value: unknown): boolean {
   return value;
 }
 
-export function parseThreadLine(line: string): ReviewThread {
+function parseRecord(line: string): Record<string, unknown> {
   const value: unknown = JSON.parse(line);
-  const record = asRecord(value);
+  return asRecord(value);
+}
+
+export function parseThreadLine(line: string): ReviewThread {
+  const record = parseRecord(line);
   return {
     id: asString(record["id"]),
     path: asString(record["path"]),
@@ -75,8 +80,7 @@ export function parseThreadLine(line: string): ReviewThread {
 }
 
 export function parseIssueCommentLine(line: string): IssueComment {
-  const value: unknown = JSON.parse(line);
-  const record = asRecord(value);
+  const record = parseRecord(line);
   return {
     author: asString(record["author"]),
     isBot: asBoolean(record["isBot"]),
@@ -105,6 +109,10 @@ function compactBody(body: string): string {
   return compact.length > 2000 ? `${compact.slice(0, 2000)}…` : compact;
 }
 
+function formatBlocks(header: string, blocks: readonly string[]): string {
+  return [header, ...blocks].join("\n\n");
+}
+
 export function formatThreads(threads: readonly ReviewThread[]): string {
   if (threads.length === 0) {
     return "No unresolved review threads.";
@@ -122,7 +130,7 @@ export function formatThreads(threads: readonly ReviewThread[]): string {
       `Comment: ${thread.url}`,
     ].join("\n");
   });
-  return [`## Unresolved review threads (${threads.length})`, ...blocks].join("\n\n");
+  return formatBlocks(`## Unresolved review threads (${threads.length})`, blocks);
 }
 
 export function formatIssueComments(comments: readonly IssueComment[]): string {
@@ -136,11 +144,7 @@ export function formatIssueComments(comments: readonly IssueComment[]): string {
       `Comment: ${comment.url}`,
     ].join("\n"),
   );
-  return [`## PR comments (${comments.length})`, ...blocks].join("\n\n");
-}
-
-function gh(args: readonly string[]): string {
-  return execFileSync("gh", args, { encoding: "utf8" }).trim();
+  return formatBlocks(`## PR comments (${comments.length})`, blocks);
 }
 
 function repoName(): string {
@@ -161,10 +165,11 @@ function pullRequestNumber(): number {
 }
 
 const reviewThreadsQuery = `
-query($owner: String!, $repo: String!, $number: Int!) {
+query($owner: String!, $repo: String!, $number: Int!, $endCursor: String) {
   repository(owner: $owner, name: $repo) {
     pullRequest(number: $number) {
-      reviewThreads(first: 100) {
+      reviewThreads(first: 100, after: $endCursor) {
+        pageInfo { hasNextPage endCursor }
         nodes {
           id
           isResolved
@@ -188,10 +193,11 @@ query($owner: String!, $repo: String!, $number: Int!) {
 `;
 
 const issueCommentsQuery = `
-query($owner: String!, $repo: String!, $number: Int!) {
+query($owner: String!, $repo: String!, $number: Int!, $endCursor: String) {
   repository(owner: $owner, name: $repo) {
     pullRequest(number: $number) {
-      comments(first: 100) {
+      comments(first: 100, after: $endCursor) {
+        pageInfo { hasNextPage endCursor }
         nodes {
           author { login __typename }
           body
@@ -203,18 +209,19 @@ query($owner: String!, $repo: String!, $number: Int!) {
 }
 `;
 
-function graphql(query: string, owner: string, repo: string, number: number, jq: string): string {
+function graphql(ref: PullRequestRef, query: string, jq: string): string {
   return gh([
     "api",
     "graphql",
+    "--paginate",
     "-f",
     `query=${query}`,
     "-F",
-    `owner=${owner}`,
+    `owner=${ref.owner}`,
     "-F",
-    `repo=${repo}`,
+    `repo=${ref.repo}`,
     "-F",
-    `number=${number}`,
+    `number=${ref.number}`,
     "--jq",
     jq,
   ]);
@@ -232,7 +239,7 @@ function parseArgs(argv: readonly string[]): {
   pr: number | null;
   includeIssueComments: boolean;
 } {
-  const args = argv[0] === "--" ? argv.slice(1) : argv;
+  const args = stripLeadingDoubleDash(argv);
   let pr: number | null = null;
   let includeIssueComments = false;
   for (let index = 0; index < args.length; index += 1) {
@@ -260,12 +267,14 @@ function main(): void {
     if (!owner || !repo) {
       throw new Error("Could not read the repository name.");
     }
-    const number = pr ?? pullRequestNumber();
-    const threadLines = graphql(
-      reviewThreadsQuery,
+    const ref: PullRequestRef = {
       owner,
       repo,
-      number,
+      number: pr ?? pullRequestNumber(),
+    };
+    const threadLines = graphql(
+      ref,
+      reviewThreadsQuery,
       `.data.repository.pullRequest.reviewThreads.nodes[]
         | {
             id,
@@ -284,10 +293,8 @@ function main(): void {
     console.log(formatThreads(threads));
     if (includeIssueComments) {
       const commentLines = graphql(
+        ref,
         issueCommentsQuery,
-        owner,
-        repo,
-        number,
         `.data.repository.pullRequest.comments.nodes[]
           | {
               author: .author.login,
@@ -305,6 +312,6 @@ function main(): void {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   main();
 }

@@ -1,25 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { pathToFileURL } from "node:url";
 
-const branchTypes = [
-  "feat",
-  "fix",
-  "docs",
-  "refactor",
-  "test",
-  "chore",
-  "ci",
-  "perf",
-  "build",
-  "style",
-  "revert",
-] as const;
-
-export type BranchType = (typeof branchTypes)[number];
-
-export function isBranchType(value: string): value is BranchType {
-  return (branchTypes as readonly string[]).includes(value);
-}
+import {
+  branchTypes,
+  isBranchType,
+  isMain,
+  stripLeadingDoubleDash,
+  type BranchType,
+} from "./lib.ts";
 
 export function slugify(title: string): string {
   const slug = title
@@ -47,13 +34,18 @@ export function parseArgs(argv: readonly string[]): {
   issue: number;
   create: boolean;
 } {
-  const args = argv[0] === "--" ? argv.slice(1) : argv;
+  const args = stripLeadingDoubleDash(argv);
   const [type, issueText, ...flags] = args;
   if (!type || !isBranchType(type)) {
     throw new Error(`Use a branch type: ${branchTypes.join(", ")}.`);
   }
   if (!issueText || !/^[1-9][0-9]*$/.test(issueText)) {
     throw new Error("Provide a positive issue number.");
+  }
+  for (const flag of flags) {
+    if (flag !== "--no-create") {
+      throw new Error(`Unknown argument: ${flag}`);
+    }
   }
   return {
     type,
@@ -79,6 +71,16 @@ function branchExists(branch: string): boolean {
   }
 }
 
+function remoteDefaultBranch(): string {
+  try {
+    return execFileSync("git", ["symbolic-ref", "refs/remotes/origin/HEAD", "--short"], {
+      encoding: "utf8",
+    }).trim();
+  } catch {
+    return "origin/master";
+  }
+}
+
 function main(): void {
   try {
     const { type, issue, create } = parseArgs(process.argv.slice(2));
@@ -90,16 +92,19 @@ function main(): void {
     if (branchExists(branch)) {
       execFileSync("git", ["switch", branch], { stdio: "inherit" });
       console.log(`Switched to ${branch}.`);
-    } else {
-      execFileSync("git", ["switch", "-c", branch], { stdio: "inherit" });
-      console.log(`Created ${branch}.`);
+      return;
     }
+    execFileSync("git", ["fetch", "origin"], { stdio: "inherit" });
+    execFileSync("git", ["switch", "-c", branch, remoteDefaultBranch()], {
+      stdio: "inherit",
+    });
+    console.log(`Created ${branch}.`);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   main();
 }

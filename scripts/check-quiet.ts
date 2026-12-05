@@ -1,23 +1,37 @@
 import { execSync } from "node:child_process";
-import { pathToFileURL } from "node:url";
+import { readFileSync } from "node:fs";
 
-const steps = [
-  { name: "format", command: "pnpm run format:check" },
-  { name: "names", command: "pnpm run check:names" },
-  { name: "lint", command: "pnpm run lint" },
-  { name: "typecheck", command: "pnpm run typecheck" },
-  { name: "test", command: "pnpm test" },
-  { name: "build", command: "pnpm run build" },
-  { name: "test:browser", command: "pnpm run test:browser" },
-] as const;
+import { errorOutput, isMain, stripLeadingDoubleDash } from "./lib.ts";
 
-type Step = (typeof steps)[number];
+type Step = { name: string; command: string };
 
-function parseArgs(argv: readonly string[]): {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function stepsFromPackage(): Step[] {
+  const parsed: unknown = JSON.parse(
+    readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+  );
+  if (!isRecord(parsed) || !isRecord(parsed["scripts"])) {
+    throw new Error("package.json is missing the scripts section.");
+  }
+  const check = parsed["scripts"]["check"];
+  if (typeof check !== "string") {
+    throw new Error("package.json is missing the check script.");
+  }
+  return check.split(" && ").map((command) => {
+    const trimmed = command.trim();
+    return { name: trimmed.replace(/^pnpm (run )?/, ""), command: trimmed };
+  });
+}
+
+export function parseArgs(argv: readonly string[]): {
   only: string | null;
   all: boolean;
 } {
-  const args = argv[0] === "--" ? argv.slice(1) : argv;
+  const args = stripLeadingDoubleDash(argv);
+  const steps = stepsFromPackage();
   let only: string | null = null;
   let all = false;
   for (let index = 0; index < args.length; index += 1) {
@@ -43,19 +57,7 @@ function parseArgs(argv: readonly string[]): {
   return { only, all };
 }
 
-function outputOf(error: unknown): string {
-  if (typeof error !== "object" || error === null) {
-    return "";
-  }
-  const stdout: unknown = Reflect.get(error, "stdout");
-  const stderr: unknown = Reflect.get(error, "stderr");
-  return [stdout, stderr]
-    .filter((value): value is string => typeof value === "string")
-    .join("")
-    .trim();
-}
-
-function lastLines(text: string, count: number): string {
+export function lastLines(text: string, count: number): string {
   const lines = text.split("\n");
   return lines.slice(Math.max(0, lines.length - count)).join("\n");
 }
@@ -70,7 +72,7 @@ function runStep(step: Step): boolean {
     return true;
   } catch (error) {
     console.log(`✗ ${step.name}`);
-    const output = outputOf(error);
+    const output = errorOutput(error);
     console.error(
       output ? lastLines(output, 50) : error instanceof Error ? error.message : String(error),
     );
@@ -81,6 +83,7 @@ function runStep(step: Step): boolean {
 function main(): void {
   try {
     const { only, all } = parseArgs(process.argv.slice(2));
+    const steps = stepsFromPackage();
     const selected = only ? steps.filter((step) => step.name === only) : steps;
     let failed = 0;
     for (const step of selected) {
@@ -103,6 +106,6 @@ function main(): void {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   main();
 }

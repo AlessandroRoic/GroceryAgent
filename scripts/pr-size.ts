@@ -1,76 +1,84 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
 
-export type SizeLimits = Record<string, number>;
+import {
+  branchTypes,
+  countFiles,
+  formatSummary,
+  gh,
+  isMain,
+  isRecord,
+  isStoryPoints,
+  parseLimits,
+  readLimit,
+  stripLeadingDoubleDash,
+  type StoryPoints,
+} from "./lib.ts";
+
+const branchPattern = new RegExp(`^(?:${branchTypes.join("|")})/([1-9][0-9]*)-`);
 
 export function parseIssueFromBranch(branch: string): number {
-  const match =
-    /^(?:feat|fix|docs|refactor|test|chore|ci|perf|build|style|revert)\/([1-9][0-9]*)-/.exec(
-      branch,
-    );
+  const match = branchPattern.exec(branch);
   if (!match || !match[1]) {
     throw new Error("Branch name must be <type>/<issue-number>-<slug>.");
   }
   return Number(match[1]);
 }
 
-export function countFiles(output: string): number {
-  return output.split("\0").filter(Boolean).length;
-}
-
-export function formatSummary(count: number, limit: number, points: string): string {
-  return `${count}/${limit} (${points} story points) changed files (including docs, generated files, and lockfiles).`;
-}
-
-export function parseLimits(value: unknown): SizeLimits {
-  if (typeof value !== "object" || value === null) {
-    throw new Error("Invalid .github/pr-size.json.");
+function storyPointsFromFields(value: unknown): StoryPoints | null {
+  if (!Array.isArray(value)) {
+    throw new Error("Could not read the issue fields.");
   }
-  const limits: SizeLimits = {};
-  for (const [key, limit] of Object.entries(value)) {
-    if (typeof limit !== "number" || !Number.isSafeInteger(limit) || limit <= 0) {
-      throw new Error("Invalid .github/pr-size.json.");
+  const flattened: unknown[] = [];
+  for (const page of value) {
+    if (Array.isArray(page)) {
+      flattened.push(...Array.from(page, (item: unknown) => item));
     }
-    limits[key] = limit;
   }
-  return limits;
-}
-
-export function readLimit(limits: SizeLimits, points: string): number {
-  const limit = limits[points];
-  if (typeof limit !== "number" || !Number.isSafeInteger(limit) || limit <= 0) {
-    throw new Error("Story points must be 1, 2, 3, or 5.");
+  const matches = flattened.filter(
+    (field) =>
+      isRecord(field) &&
+      field["issue_field_name"] === "Story points" &&
+      field["data_type"] === "single_select",
+  );
+  if (matches.length !== 1) {
+    return null;
   }
-  return limit;
+  const first = matches[0];
+  if (!isRecord(first)) {
+    return null;
+  }
+  const option = first["single_select_option"];
+  if (!isRecord(option) || typeof option["name"] !== "string" || !isStoryPoints(option["name"])) {
+    return null;
+  }
+  return option["name"];
 }
 
-function gh(args: readonly string[]): string {
-  return execFileSync("gh", args, { encoding: "utf8" }).trim();
-}
-
-function storyPoints(issue: number): string {
+function storyPoints(issue: number): StoryPoints {
   const repo = gh(["repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"]);
-  const points = gh([
+  const fieldsJson = gh([
     "api",
     `repos/${repo}/issues/${issue}/issue-field-values`,
-    "--jq",
-    '.[] | select(.issue_field_name == "Story points" and .data_type == "single_select") | .single_select_option.name',
+    "--paginate",
+    "--slurp",
   ]);
+  const parsed: unknown = JSON.parse(fieldsJson);
+  const points = storyPointsFromFields(parsed);
   if (!points) {
     throw new Error(`Set the Story points field on issue #${issue} to 1, 2, 3, or 5.`);
   }
   return points;
 }
 
-function parseArgs(argv: readonly string[]): { points: string | null } {
-  const args = argv[0] === "--" ? argv.slice(1) : argv;
-  let points: string | null = null;
+function parseArgs(argv: readonly string[]): { points: StoryPoints | null } {
+  const args = stripLeadingDoubleDash(argv);
+  let points: StoryPoints | null = null;
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index];
     if (arg === "--points") {
       const value = args[index + 1];
-      if (!value || !/^(1|2|3|5)$/.test(value)) {
+      if (!value || !isStoryPoints(value)) {
         throw new Error("--points must be 1, 2, 3, or 5.");
       }
       points = value;
@@ -112,6 +120,6 @@ function main(): void {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   main();
 }

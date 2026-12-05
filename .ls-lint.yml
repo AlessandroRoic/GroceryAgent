@@ -8,6 +8,8 @@ ls:
   .ts: camelCase
   .html: kebab-case
   .sh: kebab-case
+  .toml: kebab-case
+  .rules: kebab-case
 
   docs:
     .md: kebab-case
