@@ -60,15 +60,19 @@ function issueTitle(issue: number): string {
   return gh(["issue", "view", String(issue), "--json", "title", "--jq", ".title"]);
 }
 
-function branchExists(branch: string): boolean {
+function refExists(ref: string): boolean {
   try {
-    execFileSync("git", ["show-ref", "--verify", "--quiet", `refs/heads/${branch}`], {
+    execFileSync("git", ["show-ref", "--verify", "--quiet", ref], {
       stdio: "ignore",
     });
     return true;
   } catch {
     return false;
   }
+}
+
+function branchExists(branch: string): boolean {
+  return refExists(`refs/heads/${branch}`);
 }
 
 function remoteDefaultBranch(): string {
@@ -83,14 +87,7 @@ function remoteDefaultBranch(): string {
 }
 
 function remoteBranchExists(branch: string): boolean {
-  try {
-    execFileSync("git", ["show-ref", "--verify", "--quiet", `refs/remotes/origin/${branch}`], {
-      stdio: "ignore",
-    });
-    return true;
-  } catch {
-    return false;
-  }
+  return refExists(`refs/remotes/origin/${branch}`);
 }
 
 function main(): void {

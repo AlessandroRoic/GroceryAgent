@@ -6,6 +6,7 @@ import {
   filterThreads,
   formatIssueComments,
   formatThreads,
+  parseArgs,
   parseIssueCommentLine,
   parseThreadLine,
 } from "./pr-comments.ts";
@@ -106,4 +107,19 @@ await test("parseIssueCommentLine validates a JSON line", () => {
     }),
   );
   assert.equal(parsed.author, "alice");
+});
+
+await test("parseArgs reads --pr and --include-issue-comments", () => {
+  assert.deepEqual(parseArgs(["--pr", "95", "--include-issue-comments"]), {
+    pr: 95,
+    includeIssueComments: true,
+  });
+});
+
+await test("parseArgs rejects an invalid --pr", () => {
+  assert.throws(() => parseArgs(["--pr", "0"]), /positive pull request number/);
+});
+
+await test("parseArgs rejects an unknown argument", () => {
+  assert.throws(() => parseArgs(["--nope"]), /Unknown argument/);
 });

@@ -10,7 +10,7 @@ The [TypeScript configuration](../../tsconfig.json) checks indexed access, optio
 
 ## Shared code
 
-Follow DRY: implement a behavior once and reuse it. When two modules need the same helper, move it to a shared module and import it from both instead of copying it. For the agent scripts, put shared helpers in [`scripts/lib.ts`](../../scripts/lib.ts). Keep a helper private to its module until a second caller needs it, then promote it. This applies across scripts, backend, and frontend code, not only within a single file.
+Follow DRY: implement a behavior once and reuse it. When two modules need the same helper, move it to a shared module and import it from both instead of copying it. For the agent scripts, put shared helpers in [`scripts/lib.ts`](../../scripts/lib.ts). This applies across scripts, backend, and frontend code, not only within a single file.
 
 ## Dependencies and tooling
 

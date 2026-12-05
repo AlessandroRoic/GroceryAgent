@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 export const branchTypes = [
@@ -105,6 +106,13 @@ export function readLimit(limits: SizeLimits, points: string): number {
     throw new Error(`No valid limit for ${points} story points in .github/pr-size.json.`);
   }
   return limit;
+}
+
+export function readSizeLimit(points: string): number {
+  const parsed: unknown = JSON.parse(
+    readFileSync(new URL("../.github/pr-size.json", import.meta.url), "utf8"),
+  );
+  return readLimit(parseLimits(parsed), points);
 }
 
 export function stripLeadingDoubleDash(argv: readonly string[]): readonly string[] {

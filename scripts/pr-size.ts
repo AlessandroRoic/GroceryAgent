@@ -1,5 +1,4 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
 
 import {
   branchTypes,
@@ -9,8 +8,7 @@ import {
   isMain,
   isRecord,
   isStoryPoints,
-  parseLimits,
-  readLimit,
+  readSizeLimit,
   repoName,
   runMain,
   stripLeadingDoubleDash,
@@ -105,10 +103,7 @@ function main(): void {
     encoding: "utf8",
   }).trim();
   const count = changedFileCount(base);
-  const parsed: unknown = JSON.parse(
-    readFileSync(new URL("../.github/pr-size.json", import.meta.url), "utf8"),
-  );
-  const limit = readLimit(parseLimits(parsed), points);
+  const limit = readSizeLimit(points);
   console.log(formatSummary(count, limit, points));
   if (count > limit) {
     console.error(`Reduce the diff to ${limit} files or update the issue estimate.`);

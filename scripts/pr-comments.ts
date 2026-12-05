@@ -225,7 +225,7 @@ function parseLines<T>(output: string, parse: (line: string) => T): T[] {
     .map(parse);
 }
 
-function parseArgs(argv: readonly string[]): {
+export function parseArgs(argv: readonly string[]): {
   pr: number | null;
   includeIssueComments: boolean;
 } {

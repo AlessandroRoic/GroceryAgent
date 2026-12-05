@@ -16,7 +16,7 @@ function stepsFromPackage(): Step[] {
   if (typeof check !== "string") {
     throw new Error("package.json is missing the check script.");
   }
-  return check.split(" && ").map((command) => {
+  return check.split(/\s*&&\s*/).map((command) => {
     const trimmed = command.trim();
     return { name: trimmed.replace(/^pnpm (run )?/, ""), command: trimmed };
   });
