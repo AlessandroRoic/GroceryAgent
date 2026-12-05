@@ -22,7 +22,7 @@ Deterministic commands for repeated workflow steps. Run these instead of restati
 
 ## PR comments
 
-`pnpm run pr-comments` infers the PR from the current branch. It prints unresolved inline review threads with the latest comment, the thread ID, and the comment URL. Outdated threads are marked. Add `--include-issue-comments` for the general PR conversation. HTML comments and `<details>` blocks are stripped to keep the output small.
+`pnpm run pr-comments` infers the PR from the current branch. It prints unresolved inline review threads with the latest comment, the thread ID, and the comment URL. Outdated threads are marked. Add `--include-issue-comments` for the general PR conversation. HTML comments and `<details>` blocks are stripped to keep the output small. Use the thread ID to reply and resolve the thread after addressing it.
 
 ## Checks
 
