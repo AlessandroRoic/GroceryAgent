@@ -8,6 +8,7 @@ dist/
 !.env.example
 .idea/
 *.log
+*.tsbuildinfo
 /grocery.sqlite
 /grocery.sqlite-*
 /test-results/

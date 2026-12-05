@@ -1,0 +1,55 @@
+ls:
+  .md: regex:(AGENTS|GLOSSARY|README)
+  .json: kebab-case | regex:\..*
+  .jsonc: kebab-case
+  .yaml: kebab-case
+  .yml: kebab-case
+  .js: kebab-case
+  .ts: camelCase
+  .html: kebab-case
+  .sh: kebab-case
+
+  docs:
+    .md: kebab-case
+  docs/adr:
+    .md: regex:[0-9]{4}-[a-z0-9]+(-[a-z0-9]+)*
+  frontend:
+    .json: kebab-case | regex:\..*
+    .js: kebab-case
+    .html: kebab-case
+    .ts: camelCase
+    .config.ts: kebab-case
+  frontend/src:
+    .vue: PascalCase
+    .ts: camelCase
+    .test.ts: PascalCase | camelCase
+    .d.ts: camelCase
+  backend/src:
+    .ts: camelCase
+    .test.ts: camelCase
+    .routes.ts: camelCase
+    .repository.ts: camelCase
+  shared/contracts:
+    .ts: camelCase
+    .json: kebab-case
+  browser:
+    .ts: camelCase
+    .spec.ts: camelCase
+    .config.ts: camelCase
+    .json: kebab-case
+  scripts:
+    .ts: kebab-case
+    .test.ts: kebab-case
+    .sh: kebab-case
+
+ignore:
+  - "**/node_modules"
+  - "**/dist"
+  - "**/coverage"
+  - "**/test-results"
+  - "**/playwright-report"
+  - "**/.vite"
+  - .git
+  - Microsoft
+  - .agents/skills/**/SKILL.md
+  - .github/pull_request_template.md
