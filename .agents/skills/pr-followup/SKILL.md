@@ -9,7 +9,7 @@ Address the review feedback on the pull request the user provides in context. Ne
 2. Classify each finding as blocking or non-blocking, labeling intent with Conventional Comments.
 3. Ask which findings to fix. Wait for the response before continuing.
 4. Fix the findings the user chose, run `pnpm run check:commit -- "<message>"`, commit with Conventional Commits, and push.
-5. Run `pnpm run check:quiet` and the independent code review, and confirm everything is correct After, reply to the comments by addressing the commits.
+5. Run `pnpm run check:quiet` and the independent code review, and confirm everything is correct, then reply to the comments by addressing the commits.
 6. Wait for the PR checks to pass. Ask the user before requesting an agent review or challenging a finding, then request it if approved.
 7. Once all reviews are done, ask whether to resolve the primary issue. If yes, add `Resolves #NN` in the Merge outcome section of the PR body so GitHub closes it on merge.
 

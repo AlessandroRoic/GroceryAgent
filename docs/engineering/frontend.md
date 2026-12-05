@@ -3,7 +3,7 @@
 ## Vue code
 
 - Group screens, components, composables, API modules, and tests by feature. Keep components, helpers, and tests in separate files within the feature.
-- Write single-file components with `<script setup lang="ts">`. Use `PascalCase.vue` for components, `useSomething.ts` for composables, and `camelCase.ts` for other modules. Name components for their purpose, such as `ReceiptDraftReview.vue`. Run `pnpm run check:names` to enforce these names.
+- Write single-file components with `<script setup lang="ts">`. Use `PascalCase.vue` for components, `useSomething.ts` for composables, and `camelCase.ts` for other modules. Name components for their purpose, such as `ReceiptDraftReview.vue`. Run `pnpm run check:names` to enforce the casing rules.
 - Keep rendering and simple event handlers in the component. Extract reusable reactive behavior to a composable, pure transformations to named helpers, and HTTP calls to the feature's API module. Start with local state and use shared state when screens need to coordinate. [Vue TypeScript guide](https://vuejs.org/guide/typescript/overview.html) · [API contracts](contracts.md)
 - Limit each `.vue` file to **500 physical lines**, including template, script, styles, comments, and blank lines. Extract child components or move logic into composables or helpers according to responsibility. The pre-commit hook and CI enforce the limit.
 

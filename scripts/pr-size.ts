@@ -25,7 +25,7 @@ export function parseIssueFromBranch(branch: string): number {
   return Number(match[1]);
 }
 
-function storyPointsFromFields(value: unknown): StoryPoints | null {
+export function storyPointsFromFields(value: unknown): StoryPoints | null {
   if (!Array.isArray(value)) {
     throw new Error("Could not read the issue fields.");
   }
@@ -71,7 +71,9 @@ function storyPoints(issue: number): StoryPoints {
   return points;
 }
 
-function parseArgs(argv: readonly string[]): { points: StoryPoints | null } {
+export function parseArgs(argv: readonly string[]): {
+  points: StoryPoints | null;
+} {
   const args = stripLeadingDoubleDash(argv);
   let points: StoryPoints | null = null;
   for (let index = 0; index < args.length; index += 1) {

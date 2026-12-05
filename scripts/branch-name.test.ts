@@ -45,3 +45,23 @@ await test("parseArgs rejects an unknown type", () => {
 await test("parseArgs rejects an unknown flag", () => {
   assert.throws(() => parseArgs(["feat", "88", "--no-creat"]), /Unknown argument/);
 });
+
+await test("parseArgs rejects a zero issue number", () => {
+  assert.throws(() => parseArgs(["feat", "0"]), /positive issue number/);
+});
+
+await test("parseArgs rejects a leading-zero issue number", () => {
+  assert.throws(() => parseArgs(["feat", "08"]), /positive issue number/);
+});
+
+await test("parseArgs rejects a non-numeric issue number", () => {
+  assert.throws(() => parseArgs(["feat", "abc"]), /positive issue number/);
+});
+
+await test("parseArgs strips a leading --", () => {
+  assert.deepEqual(parseArgs(["--", "feat", "88"]), {
+    type: "feat",
+    issue: 88,
+    create: true,
+  });
+});

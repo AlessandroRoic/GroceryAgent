@@ -4,7 +4,7 @@
     "rootDir": "backend/src",
     "outDir": "backend/dist",
     "sourceMap": true,
-    "tsBuildInfoFile": "./node_modules/.cache/tsconfig.build.tsbuildinfo"
+    "incremental": false
   },
   "include": ["backend/src/**/*.ts"],
   "exclude": ["backend/src/**/*.test.ts"]

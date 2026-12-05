@@ -84,7 +84,7 @@ await test("parseThreadLine validates a JSON line", () => {
 });
 
 await test("parseThreadLine rejects a missing field", () => {
-  assert.throws(() => parseThreadLine(JSON.stringify({ id: "T1" })), /Expected/);
+  assert.throws(() => parseThreadLine(JSON.stringify({ id: "T1" })), /Expected a string/);
 });
 
 await test("parseIssueCommentLine validates a JSON line", () => {

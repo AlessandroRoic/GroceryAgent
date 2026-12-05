@@ -44,7 +44,7 @@ export function formatSummary(count: number, limit: number, points: StoryPoints)
 }
 
 export function parseLimits(value: unknown): SizeLimits {
-  if (typeof value !== "object" || value === null) {
+  if (!isRecord(value) || Array.isArray(value)) {
     throw new Error("Invalid .github/pr-size.json.");
   }
   const limits: SizeLimits = {};
@@ -63,7 +63,7 @@ export function readLimit(limits: SizeLimits, points: string): number {
   }
   const limit = limits[points];
   if (typeof limit !== "number" || !Number.isSafeInteger(limit) || limit <= 0) {
-    throw new Error("Story points must be 1, 2, 3, or 5.");
+    throw new Error(`No valid limit for ${points} story points in .github/pr-size.json.`);
   }
   return limit;
 }
@@ -85,7 +85,17 @@ export function errorOutput(error: unknown): string {
 }
 
 export function gh(args: readonly string[]): string {
-  return execFileSync("gh", args, { encoding: "utf8" }).trim();
+  try {
+    return execFileSync("gh", args, {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
+  } catch (error) {
+    throw new Error(
+      errorOutput(error) || (error instanceof Error ? error.message : String(error)),
+      { cause: error },
+    );
+  }
 }
 
 export function isMain(metaUrl: string): boolean {

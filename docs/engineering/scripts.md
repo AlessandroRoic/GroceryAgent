@@ -14,7 +14,7 @@ Deterministic commands for repeated workflow steps. Run these instead of restati
 
 ## Branch names
 
-`pnpm run branch-name -- feat 88` fetches `origin` and creates `feat/88-<slug>` from the remote default branch. Use `--no-create` to print the name only. The slug is lowercase, hyphen-separated, and truncated at a word boundary to 50 characters.
+`pnpm run branch-name -- feat 88` fetches `origin` and creates `feat/88-<slug>` from the remote default branch. Use `--no-create` to print the name only. The slug is lowercase, hyphen-separated, and truncated to 50 characters, ending at the last hyphen when one fits.
 
 ## Commit messages
 
@@ -28,7 +28,7 @@ Deterministic commands for repeated workflow steps. Run these instead of restati
 
 `pnpm run check:quiet` runs the steps in the `check` script from `package.json`. It stops at the first failure and prints the last 50 lines of that step. Use `--all` to continue after a failure and `--only <step>` to run one step while iterating; the step names are `format:check`, `check:names`, `lint`, `typecheck`, `test`, `build`, and `test:browser`. `pnpm run check` remains the full command for CI and humans.
 
-TypeScript checks use the incremental cache from `tsconfig.json`. `pnpm run test:changed` runs only the frontend tests affected by the current diff.
+TypeScript checks use the incremental cache from `tsconfig.json`. `pnpm run test:changed` runs only the frontend tests affected by the diff against `origin/master`; fetch first.
 
 ## File names
 

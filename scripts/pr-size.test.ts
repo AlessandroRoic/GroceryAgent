@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { countFiles, formatSummary, parseLimits, readLimit } from "./lib.ts";
-import { parseIssueFromBranch } from "./pr-size.ts";
+import { parseArgs, parseIssueFromBranch, storyPointsFromFields } from "./pr-size.ts";
 
 await test("parseIssueFromBranch reads the issue number", () => {
   assert.equal(parseIssueFromBranch("feat/88-add-scripts"), 88);
@@ -34,4 +34,48 @@ await test("readLimit returns the limit for the estimate", () => {
 
 await test("readLimit rejects an unsupported estimate", () => {
   assert.throws(() => readLimit({ "1": 10 }, "4"), /Story points/);
+});
+
+function storyPointsField(name: string): Record<string, unknown> {
+  return {
+    issue_field_name: "Story points",
+    data_type: "single_select",
+    single_select_option: { name },
+  };
+}
+
+await test("storyPointsFromFields reads a paginated response", () => {
+  assert.equal(storyPointsFromFields([[storyPointsField("3")]]), "3");
+});
+
+await test("storyPointsFromFields reads multiple pages", () => {
+  assert.equal(storyPointsFromFields([[storyPointsField("5")], []]), "5");
+});
+
+await test("storyPointsFromFields rejects a missing field", () => {
+  assert.equal(storyPointsFromFields([[]]), null);
+});
+
+await test("storyPointsFromFields rejects duplicate fields", () => {
+  assert.equal(storyPointsFromFields([[storyPointsField("3"), storyPointsField("5")]]), null);
+});
+
+await test("storyPointsFromFields rejects an unsupported option", () => {
+  assert.equal(storyPointsFromFields([[storyPointsField("4")]]), null);
+});
+
+await test("parseArgs reads --points", () => {
+  assert.deepEqual(parseArgs(["--points", "3"]), { points: "3" });
+});
+
+await test("parseArgs rejects a missing --points value", () => {
+  assert.throws(() => parseArgs(["--points"]), /--points must be/);
+});
+
+await test("parseArgs rejects an invalid --points value", () => {
+  assert.throws(() => parseArgs(["--points", "4"]), /--points must be/);
+});
+
+await test("parseArgs rejects an unknown argument", () => {
+  assert.throws(() => parseArgs(["--nope"]), /Unknown argument/);
 });

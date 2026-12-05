@@ -216,9 +216,9 @@ function graphql(ref: PullRequestRef, query: string, jq: string): string {
     "--paginate",
     "-f",
     `query=${query}`,
-    "-F",
+    "-f",
     `owner=${ref.owner}`,
-    "-F",
+    "-f",
     `repo=${ref.repo}`,
     "-F",
     `number=${ref.number}`,
@@ -283,7 +283,7 @@ function main(): void {
             isResolved,
             isOutdated,
             commentsCount: .all.totalCount,
-            author: .latest.nodes[0].author.login,
+            author: (.latest.nodes[0].author.login // "ghost"),
             isBot: (.latest.nodes[0].author.__typename == "Bot"),
             body: .latest.nodes[0].body,
             url: .latest.nodes[0].url
@@ -297,7 +297,7 @@ function main(): void {
         issueCommentsQuery,
         `.data.repository.pullRequest.comments.nodes[]
           | {
-              author: .author.login,
+              author: (.author.login // "ghost"),
               isBot: (.author.__typename == "Bot"),
               body,
               url

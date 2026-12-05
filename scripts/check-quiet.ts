@@ -67,6 +67,7 @@ function runStep(step: Step): boolean {
     execSync(step.command, {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
+      maxBuffer: 50 * 1024 * 1024,
     });
     console.log(`✓ ${step.name}`);
     return true;

@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 
 import {
   branchTypes,
+  gh,
   isBranchType,
   isMain,
   stripLeadingDoubleDash,
@@ -55,9 +56,7 @@ export function parseArgs(argv: readonly string[]): {
 }
 
 function issueTitle(issue: number): string {
-  return execFileSync("gh", ["issue", "view", String(issue), "--json", "title", "--jq", ".title"], {
-    encoding: "utf8",
-  }).trim();
+  return gh(["issue", "view", String(issue), "--json", "title", "--jq", ".title"]);
 }
 
 function branchExists(branch: string): boolean {
@@ -75,9 +74,21 @@ function remoteDefaultBranch(): string {
   try {
     return execFileSync("git", ["symbolic-ref", "refs/remotes/origin/HEAD", "--short"], {
       encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
     }).trim();
   } catch {
     return "origin/master";
+  }
+}
+
+function remoteBranchExists(branch: string): boolean {
+  try {
+    execFileSync("git", ["show-ref", "--verify", "--quiet", `refs/remotes/origin/${branch}`], {
+      stdio: "ignore",
+    });
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -95,6 +106,13 @@ function main(): void {
       return;
     }
     execFileSync("git", ["fetch", "origin"], { stdio: "inherit" });
+    if (remoteBranchExists(branch)) {
+      execFileSync("git", ["switch", "-c", branch, "--track", `origin/${branch}`], {
+        stdio: "inherit",
+      });
+      console.log(`Checked out ${branch} from origin.`);
+      return;
+    }
     execFileSync("git", ["switch", "-c", branch, remoteDefaultBranch()], {
       stdio: "inherit",
     });
