@@ -35,8 +35,47 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+export function asRecord(value: unknown): Record<string, unknown> {
+  if (!isRecord(value)) {
+    throw new Error("Expected an object.");
+  }
+  return value;
+}
+
+export function asString(value: unknown): string {
+  if (typeof value !== "string") {
+    throw new Error("Expected a string.");
+  }
+  return value;
+}
+
+export function asNumber(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new Error("Expected a number.");
+  }
+  return value;
+}
+
+export function asNumberOrNull(value: unknown): number | null {
+  return value === null ? null : asNumber(value);
+}
+
+export function asBoolean(value: unknown): boolean {
+  if (typeof value !== "boolean") {
+    throw new Error("Expected a boolean.");
+  }
+  return value;
+}
+
 export function countFiles(output: string): number {
   return output.split("\0").filter(Boolean).length;
+}
+
+export function changedFileCount(base: string): number {
+  const output = execFileSync("git", ["diff", "--name-only", "-z", `${base}...HEAD`], {
+    encoding: "utf8",
+  });
+  return countFiles(output);
 }
 
 export function formatSummary(count: number, limit: number, points: StoryPoints): string {
@@ -98,7 +137,20 @@ export function gh(args: readonly string[]): string {
   }
 }
 
+export function repoName(): string {
+  return gh(["repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"]);
+}
+
 export function isMain(metaUrl: string): boolean {
   const entry = process.argv[1];
   return entry !== undefined && metaUrl === pathToFileURL(entry).href;
+}
+
+export function runMain(main: () => void): void {
+  try {
+    main();
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  }
 }

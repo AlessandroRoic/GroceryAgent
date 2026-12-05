@@ -5,6 +5,7 @@ import {
   gh,
   isBranchType,
   isMain,
+  runMain,
   stripLeadingDoubleDash,
   type BranchType,
 } from "./lib.ts";
@@ -93,36 +94,31 @@ function remoteBranchExists(branch: string): boolean {
 }
 
 function main(): void {
-  try {
-    const { type, issue, create } = parseArgs(process.argv.slice(2));
-    const branch = branchName(type, issue, issueTitle(issue));
-    if (!create) {
-      console.log(branch);
-      return;
-    }
-    if (branchExists(branch)) {
-      execFileSync("git", ["switch", branch], { stdio: "inherit" });
-      console.log(`Switched to ${branch}.`);
-      return;
-    }
-    execFileSync("git", ["fetch", "origin"], { stdio: "inherit" });
-    if (remoteBranchExists(branch)) {
-      execFileSync("git", ["switch", "-c", branch, "--track", `origin/${branch}`], {
-        stdio: "inherit",
-      });
-      console.log(`Checked out ${branch} from origin.`);
-      return;
-    }
-    execFileSync("git", ["switch", "-c", branch, remoteDefaultBranch()], {
+  const { type, issue, create } = parseArgs(process.argv.slice(2));
+  const branch = branchName(type, issue, issueTitle(issue));
+  if (!create) {
+    console.log(branch);
+    return;
+  }
+  if (branchExists(branch)) {
+    execFileSync("git", ["switch", branch], { stdio: "inherit" });
+    console.log(`Switched to ${branch}.`);
+    return;
+  }
+  execFileSync("git", ["fetch", "origin"], { stdio: "inherit" });
+  if (remoteBranchExists(branch)) {
+    execFileSync("git", ["switch", "-c", branch, "--track", `origin/${branch}`], {
       stdio: "inherit",
     });
-    console.log(`Created ${branch}.`);
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
-    process.exitCode = 1;
+    console.log(`Checked out ${branch} from origin.`);
+    return;
   }
+  execFileSync("git", ["switch", "-c", branch, remoteDefaultBranch()], {
+    stdio: "inherit",
+  });
+  console.log(`Created ${branch}.`);
 }
 
 if (isMain(import.meta.url)) {
-  main();
+  runMain(main);
 }

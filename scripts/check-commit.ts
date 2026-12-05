@@ -1,6 +1,6 @@
 import { execFileSync, execSync } from "node:child_process";
 
-import { errorOutput, isMain, stripLeadingDoubleDash } from "./lib.ts";
+import { errorOutput, isMain, runMain, stripLeadingDoubleDash } from "./lib.ts";
 
 export type CommitCheckInput = { kind: "message"; message: string } | { kind: "last" };
 
@@ -49,15 +49,10 @@ function validate(message: string): void {
 }
 
 function main(): void {
-  try {
-    const input = parseArgs(process.argv.slice(2));
-    validate(input.kind === "last" ? lastCommitMessage() : input.message);
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
-    process.exitCode = 1;
-  }
+  const input = parseArgs(process.argv.slice(2));
+  validate(input.kind === "last" ? lastCommitMessage() : input.message);
 }
 
 if (isMain(import.meta.url)) {
-  main();
+  runMain(main);
 }

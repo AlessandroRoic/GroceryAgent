@@ -21,6 +21,7 @@ function thread(overrides: Partial<ReviewThread> = {}): ReviewThread {
     author: "reviewer",
     isBot: false,
     body: "Please rename this.",
+    diffHunk: "@@ -1 +1 @@\n-const a = 1;\n+const b = 1;",
     url: "https://example.com/1",
     ...overrides,
   };
@@ -59,6 +60,13 @@ await test("formatThreads strips HTML comments and details blocks", () => {
   assert.doesNotMatch(output, /long prompt/);
 });
 
+await test("formatThreads includes the changed diff hunk", () => {
+  const output = formatThreads([thread()]);
+  assert.match(output, /```diff/);
+  assert.match(output, /-const a = 1;/);
+  assert.match(output, /\+const b = 1;/);
+});
+
 await test("formatThreads reports when there are no unresolved threads", () => {
   assert.equal(formatThreads([]), "No unresolved review threads.");
 });
@@ -81,6 +89,7 @@ await test("parseThreadLine validates a JSON line", () => {
   const parsed = parseThreadLine(JSON.stringify(thread()));
   assert.equal(parsed.id, "T1");
   assert.equal(parsed.line, 42);
+  assert.equal(parsed.diffHunk, "@@ -1 +1 @@\n-const a = 1;\n+const b = 1;");
 });
 
 await test("parseThreadLine rejects a missing field", () => {

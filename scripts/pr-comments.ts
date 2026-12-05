@@ -1,4 +1,15 @@
-import { gh, isMain, isRecord, stripLeadingDoubleDash } from "./lib.ts";
+import {
+  asBoolean,
+  asNumber,
+  asNumberOrNull,
+  asRecord,
+  asString,
+  gh,
+  isMain,
+  repoName,
+  runMain,
+  stripLeadingDoubleDash,
+} from "./lib.ts";
 
 export type ReviewThread = {
   id: string;
@@ -10,6 +21,7 @@ export type ReviewThread = {
   author: string;
   isBot: boolean;
   body: string;
+  diffHunk: string;
   url: string;
 };
 
@@ -25,38 +37,6 @@ type PullRequestRef = {
   repo: string;
   number: number;
 };
-
-function asRecord(value: unknown): Record<string, unknown> {
-  if (!isRecord(value)) {
-    throw new Error("Expected an object.");
-  }
-  return value;
-}
-
-function asString(value: unknown): string {
-  if (typeof value !== "string") {
-    throw new Error("Expected a string.");
-  }
-  return value;
-}
-
-function asNumber(value: unknown): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) {
-    throw new Error("Expected a number.");
-  }
-  return value;
-}
-
-function asNumberOrNull(value: unknown): number | null {
-  return value === null ? null : asNumber(value);
-}
-
-function asBoolean(value: unknown): boolean {
-  if (typeof value !== "boolean") {
-    throw new Error("Expected a boolean.");
-  }
-  return value;
-}
 
 function parseRecord(line: string): Record<string, unknown> {
   const value: unknown = JSON.parse(line);
@@ -75,6 +55,7 @@ export function parseThreadLine(line: string): ReviewThread {
     author: asString(record["author"]),
     isBot: asBoolean(record["isBot"]),
     body: asString(record["body"]),
+    diffHunk: asString(record["diffHunk"]),
     url: asString(record["url"]),
   };
 }
@@ -109,6 +90,14 @@ function compactBody(body: string): string {
   return compact.length > 2000 ? `${compact.slice(0, 2000)}…` : compact;
 }
 
+function compactDiff(diffHunk: string): string {
+  const compact = diffHunk.trim();
+  if (!compact) {
+    return "";
+  }
+  return compact.length > 2000 ? `${compact.slice(0, 2000)}…` : compact;
+}
+
 function formatBlocks(header: string, blocks: readonly string[]): string {
   return [header, ...blocks].join("\n\n");
 }
@@ -122,13 +111,17 @@ export function formatThreads(threads: readonly ReviewThread[]): string {
     const outdated = thread.isOutdated ? " (outdated)" : "";
     const earlier =
       thread.commentsCount > 1 ? ` · ${thread.commentsCount - 1} earlier comments` : "";
-    return [
+    const diff = compactDiff(thread.diffHunk);
+    const lines = [
       `### ${index + 1}. ${location}${outdated}`,
       `${authorLabel(thread.author, thread.isBot)}${earlier}`,
       compactBody(thread.body),
-      `Thread: ${thread.id}`,
-      `Comment: ${thread.url}`,
-    ].join("\n");
+    ];
+    if (diff) {
+      lines.push("```diff", diff, "```");
+    }
+    lines.push(`Thread: ${thread.id}`, `Comment: ${thread.url}`);
+    return lines.join("\n");
   });
   return formatBlocks(`## Unresolved review threads (${threads.length})`, blocks);
 }
@@ -145,10 +138,6 @@ export function formatIssueComments(comments: readonly IssueComment[]): string {
     ].join("\n"),
   );
   return formatBlocks(`## PR comments (${comments.length})`, blocks);
-}
-
-function repoName(): string {
-  return gh(["repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"]);
 }
 
 function pullRequestNumber(): number {
@@ -181,6 +170,7 @@ query($owner: String!, $repo: String!, $number: Int!, $endCursor: String) {
             nodes {
               author { login __typename }
               body
+              diffHunk
               url
             }
           }
@@ -261,57 +251,53 @@ function parseArgs(argv: readonly string[]): {
 }
 
 function main(): void {
-  try {
-    const { pr, includeIssueComments } = parseArgs(process.argv.slice(2));
-    const [owner, repo] = repoName().split("/");
-    if (!owner || !repo) {
-      throw new Error("Could not read the repository name.");
-    }
-    const ref: PullRequestRef = {
-      owner,
-      repo,
-      number: pr ?? pullRequestNumber(),
-    };
-    const threadLines = graphql(
+  const { pr, includeIssueComments } = parseArgs(process.argv.slice(2));
+  const [owner, repo] = repoName().split("/");
+  if (!owner || !repo) {
+    throw new Error("Could not read the repository name.");
+  }
+  const ref: PullRequestRef = {
+    owner,
+    repo,
+    number: pr ?? pullRequestNumber(),
+  };
+  const threadLines = graphql(
+    ref,
+    reviewThreadsQuery,
+    `.data.repository.pullRequest.reviewThreads.nodes[]
+      | {
+          id,
+          path,
+          line: (.line // .originalLine),
+          isResolved,
+          isOutdated,
+          commentsCount: .all.totalCount,
+          author: (.latest.nodes[0].author.login // "ghost"),
+          isBot: (.latest.nodes[0].author.__typename == "Bot"),
+          body: .latest.nodes[0].body,
+          diffHunk: (.latest.nodes[0].diffHunk // ""),
+          url: .latest.nodes[0].url
+        }`,
+  );
+  const threads = filterThreads(parseLines(threadLines, parseThreadLine));
+  console.log(formatThreads(threads));
+  if (includeIssueComments) {
+    const commentLines = graphql(
       ref,
-      reviewThreadsQuery,
-      `.data.repository.pullRequest.reviewThreads.nodes[]
+      issueCommentsQuery,
+      `.data.repository.pullRequest.comments.nodes[]
         | {
-            id,
-            path,
-            line: (.line // .originalLine),
-            isResolved,
-            isOutdated,
-            commentsCount: .all.totalCount,
-            author: (.latest.nodes[0].author.login // "ghost"),
-            isBot: (.latest.nodes[0].author.__typename == "Bot"),
-            body: .latest.nodes[0].body,
-            url: .latest.nodes[0].url
+            author: (.author.login // "ghost"),
+            isBot: (.author.__typename == "Bot"),
+            body,
+            url
           }`,
     );
-    const threads = filterThreads(parseLines(threadLines, parseThreadLine));
-    console.log(formatThreads(threads));
-    if (includeIssueComments) {
-      const commentLines = graphql(
-        ref,
-        issueCommentsQuery,
-        `.data.repository.pullRequest.comments.nodes[]
-          | {
-              author: (.author.login // "ghost"),
-              isBot: (.author.__typename == "Bot"),
-              body,
-              url
-            }`,
-      );
-      console.log("");
-      console.log(formatIssueComments(parseLines(commentLines, parseIssueCommentLine)));
-    }
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
-    process.exitCode = 1;
+    console.log("");
+    console.log(formatIssueComments(parseLines(commentLines, parseIssueCommentLine)));
   }
 }
 
 if (isMain(import.meta.url)) {
-  main();
+  runMain(main);
 }

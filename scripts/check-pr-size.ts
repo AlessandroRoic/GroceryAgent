@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-import { countFiles, formatSummary, isStoryPoints, parseLimits, readLimit } from "./lib.ts";
+import { changedFileCount, formatSummary, isStoryPoints, parseLimits, readLimit } from "./lib.ts";
 
 const base = process.env["PR_BASE_SHA"] ?? process.argv[2];
 if (!base || !/^[a-f\d]{40}$/i.test(base)) {
@@ -17,11 +17,7 @@ const parsed: unknown = JSON.parse(
   readFileSync(new URL("../.github/pr-size.json", import.meta.url), "utf8"),
 );
 const limit = readLimit(parseLimits(parsed), points);
-const files = countFiles(
-  execFileSync("git", ["diff", "--name-only", "-z", `${base}...HEAD`], {
-    encoding: "utf8",
-  }),
-);
+const files = changedFileCount(base);
 console.info(formatSummary(files, limit, points));
 if (files > limit) {
   const approval = process.env["SIZE_APPROVAL_URL"];

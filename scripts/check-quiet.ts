@@ -1,13 +1,9 @@
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-import { errorOutput, isMain, stripLeadingDoubleDash } from "./lib.ts";
+import { errorOutput, isMain, isRecord, runMain, stripLeadingDoubleDash } from "./lib.ts";
 
 type Step = { name: string; command: string };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
 
 function stepsFromPackage(): Step[] {
   const parsed: unknown = JSON.parse(
@@ -82,31 +78,26 @@ function runStep(step: Step): boolean {
 }
 
 function main(): void {
-  try {
-    const { only, all } = parseArgs(process.argv.slice(2));
-    const steps = stepsFromPackage();
-    const selected = only ? steps.filter((step) => step.name === only) : steps;
-    let failed = 0;
-    for (const step of selected) {
-      if (!runStep(step)) {
-        failed += 1;
-        if (!all) {
-          break;
-        }
+  const { only, all } = parseArgs(process.argv.slice(2));
+  const steps = stepsFromPackage();
+  const selected = only ? steps.filter((step) => step.name === only) : steps;
+  let failed = 0;
+  for (const step of selected) {
+    if (!runStep(step)) {
+      failed += 1;
+      if (!all) {
+        break;
       }
     }
-    if (failed > 0) {
-      console.error(`${failed} of ${selected.length} checks failed.`);
-      process.exitCode = 1;
-    } else {
-      console.log("All checks passed.");
-    }
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
+  }
+  if (failed > 0) {
+    console.error(`${failed} of ${selected.length} checks failed.`);
     process.exitCode = 1;
+  } else {
+    console.log("All checks passed.");
   }
 }
 
 if (isMain(import.meta.url)) {
-  main();
+  runMain(main);
 }

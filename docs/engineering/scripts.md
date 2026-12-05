@@ -6,9 +6,9 @@ Deterministic commands for repeated workflow steps. Run these instead of restati
 | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------ |
 | `pnpm run branch-name -- <type> <issue>`                          | Create `<type>/<issue>-<slug>` from the issue title. `--no-create` prints the name. | Local        |
 | `pnpm run check:commit -- "<message>"`                            | Validate a Conventional Commit message. `--last` checks `HEAD`.                     | Local        |
-| `pnpm run pr-comments [--pr <number>] [--include-issue-comments]` | List unresolved inline review threads, latest comment per thread.                   | Local        |
-| `pnpm run check:quiet [--only <step>] [--all]`                    | Run the check steps with one line each and failing output only.                     | Local        |
 | `pnpm run check:names`                                            | Enforce file names with `ls-lint`.                                                  | Local and CI |
+| `pnpm run check:quiet [--only <step>] [--all]`                    | Run the check steps with one line each and failing output only.                     | Local        |
+| `pnpm run pr-comments [--pr <number>] [--include-issue-comments]` | List unresolved inline review threads with the changed lines and latest comment.    | Local        |
 | `pnpm run pr-size [--points <n>]`                                 | Compare the branch diff with the issue's Story points limit.                        | Local        |
 | `pnpm run test:changed`                                           | Run frontend tests affected by the current diff.                                    | Local        |
 
@@ -22,7 +22,7 @@ Deterministic commands for repeated workflow steps. Run these instead of restati
 
 ## PR comments
 
-`pnpm run pr-comments` infers the PR from the current branch. It prints unresolved inline review threads with the latest comment, the thread ID, and the comment URL. Outdated threads are marked. Add `--include-issue-comments` for the general PR conversation. HTML comments and `<details>` blocks are stripped to keep the output small. Use the thread ID to reply and resolve the thread after addressing it.
+`pnpm run pr-comments` infers the PR from the current branch. It prints unresolved inline review threads with the changed diff hunk, the latest comment, the thread ID, and the comment URL. Outdated threads are marked. Add `--include-issue-comments` for the general PR conversation. HTML comments and `<details>` blocks are stripped to keep the output small. Use the thread ID to reply and resolve the thread after addressing it.
 
 ## Checks
 

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 import {
   branchTypes,
-  countFiles,
+  changedFileCount,
   formatSummary,
   gh,
   isMain,
@@ -11,6 +11,8 @@ import {
   isStoryPoints,
   parseLimits,
   readLimit,
+  repoName,
+  runMain,
   stripLeadingDoubleDash,
   type StoryPoints,
 } from "./lib.ts";
@@ -56,7 +58,7 @@ export function storyPointsFromFields(value: unknown): StoryPoints | null {
 }
 
 function storyPoints(issue: number): StoryPoints {
-  const repo = gh(["repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"]);
+  const repo = repoName();
   const fieldsJson = gh([
     "api",
     `repos/${repo}/issues/${issue}/issue-field-values`,
@@ -93,35 +95,27 @@ export function parseArgs(argv: readonly string[]): {
 }
 
 function main(): void {
-  try {
-    const { points: override } = parseArgs(process.argv.slice(2));
-    const branch = execFileSync("git", ["branch", "--show-current"], {
-      encoding: "utf8",
-    }).trim();
-    const issue = parseIssueFromBranch(branch);
-    const points = override ?? storyPoints(issue);
-    const base = execFileSync("git", ["merge-base", "origin/master", "HEAD"], {
-      encoding: "utf8",
-    }).trim();
-    const output = execFileSync("git", ["diff", "--name-only", "-z", `${base}...HEAD`], {
-      encoding: "utf8",
-    });
-    const count = countFiles(output);
-    const parsed: unknown = JSON.parse(
-      readFileSync(new URL("../.github/pr-size.json", import.meta.url), "utf8"),
-    );
-    const limit = readLimit(parseLimits(parsed), points);
-    console.log(formatSummary(count, limit, points));
-    if (count > limit) {
-      console.error(`Reduce the diff to ${limit} files or update the issue estimate.`);
-      process.exitCode = 1;
-    }
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
+  const { points: override } = parseArgs(process.argv.slice(2));
+  const branch = execFileSync("git", ["branch", "--show-current"], {
+    encoding: "utf8",
+  }).trim();
+  const issue = parseIssueFromBranch(branch);
+  const points = override ?? storyPoints(issue);
+  const base = execFileSync("git", ["merge-base", "origin/master", "HEAD"], {
+    encoding: "utf8",
+  }).trim();
+  const count = changedFileCount(base);
+  const parsed: unknown = JSON.parse(
+    readFileSync(new URL("../.github/pr-size.json", import.meta.url), "utf8"),
+  );
+  const limit = readLimit(parseLimits(parsed), points);
+  console.log(formatSummary(count, limit, points));
+  if (count > limit) {
+    console.error(`Reduce the diff to ${limit} files or update the issue estimate.`);
     process.exitCode = 1;
   }
 }
 
 if (isMain(import.meta.url)) {
-  main();
+  runMain(main);
 }
