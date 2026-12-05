@@ -41,6 +41,21 @@ for title in "Summary" "What changed and why"; do
     exit 1
   fi
 done
+# The primary issue is required, and every closing reference in the body
+# must point at it so GitHub cannot close a different issue on merge.
+# Body regexes run through jq, the same regex tool as read-issue-estimate.sh.
+primary_issue=$(section "Primary issue" | jq -Rnr '[inputs] | map(select(test("^#[1-9][0-9]*$"))) | .[0] // empty')
+if [[ -z "$primary_issue" ]]; then
+  echo "::error::Enter #number under Primary issue in the PR template."
+  exit 1
+fi
+closes_issues=$(jq -Rnr '[inputs | scan("(?i)(?:^|[^[:alnum:]_])(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)[[:space:]]+#[1-9][0-9]*") | scan("#[1-9][0-9]*")] | unique | .[]' "$body_file")
+for closing_ref in $closes_issues; do
+  if [[ "$closing_ref" != "$primary_issue" ]]; then
+    echo "::error::The closing reference $closing_ref must match the primary issue $primary_issue."
+    exit 1
+  fi
+done
 # Scope checkbox counts to Verification section only
 verification=$(section "Verification")
 required=$(section "Verification" "$template" | grep -c '^- \[ \]' || true)

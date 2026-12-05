@@ -2,7 +2,11 @@
 
 #NN
 
-<!-- Replace #NN with one primary issue number. Verify its Story points field is set on GitHub so CI can determine the file limit. Add a closing reference only when this PR completes the issue, including any required maintainer trial. -->
+<!-- Replace #NN with one primary issue number. Verify its Story points field is set on GitHub so CI can determine the file limit. -->
+
+## Merge outcome
+
+<!-- Optional. Add `Resolves #NN` with the primary issue number only when this PR completes the issue; GitHub then closes the issue as completed on merge. Leave this section empty while further PRs or a hands-on trial are pending. -->
 
 ## Summary
 
