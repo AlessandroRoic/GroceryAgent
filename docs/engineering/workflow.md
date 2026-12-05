@@ -6,18 +6,11 @@ Agents implement issues and address PR feedback with the [`implement-scoped`](..
 
 ## Issue branches
 
-Before starting a new issue, create a dedicated branch from the latest remote default branch. Name it `<type>/<issue-number>-<short-kebab-case-slug>`, for example `feat/5-sqlite-migrations` or `docs/3-engineering-standards`. Keep commits and the PR for that issue on its dedicated branch. Resume the existing branch when continuing work on the same issue.
+Before starting a new issue, run `pnpm run branch-name -- <type> <issue>` from the latest remote default branch. It fetches the issue title and creates `<type>/<issue-number>-<slug>`. Use `--no-create` to print the name only. Keep commits and the PR for that issue on its dedicated branch. Resume the existing branch when continuing work on the same issue.
 
 ## Scope and file limits
 
-Make each PR one independently reviewable and revertible change. Link one primary GroceryAgent issue in the PR template. Read its **Story points** field to determine the file limit. The [issue-tracker guide](../agents/issue-tracker.md#story-points) explains how to set and verify the estimate.
-
-| Story points | Maximum changed files per PR |
-| ------------ | ---------------------------: |
-| `1`          |                           10 |
-| `2`          |                           20 |
-| `3`          |                           30 |
-| `5`          |                           50 |
+Make each PR one independently reviewable and revertible change. Link one primary GroceryAgent issue in the PR template. Read its **Story points** field to determine the file limit. The limits live in [`.github/pr-size.json`](../../.github/pr-size.json), and `pnpm run pr-size` compares the current branch diff with the issue's limit. The [issue-tracker guide](../agents/issue-tracker.md#story-points) explains how to set and verify the estimate.
 
 Count the files in the PR diff against its target branch, including additions, edits, deletions, tests, docs, generated files, and lockfiles. Count a rename once. CI blocks a PR with a missing or invalid primary issue, a closing reference that does not match the primary issue, a missing or ambiguous estimate, or a file count above the cap. It reports the estimate, count, and limit. Refresh the required size check when the diff, issue reference, or estimate changes, including field changes made without pushing a commit. If the PR exceeds the cap, split the work or use one of the following options:
 
@@ -26,7 +19,7 @@ Count the files in the PR diff against its target branch, including additions, e
 
 ## Commit messages
 
-Use Conventional Commits for each commit. Write a type, an optional scope, and a short description, for example `feat(api): add health endpoint` or `docs: clarify local setup`. For a breaking change, add `!` before the colon or a `BREAKING CHANGE:` footer. The Husky commit-msg hook checks the message locally, and PR CI checks the commits introduced by the branch using the same commitlint preset.
+Use Conventional Commits for each commit. Run `pnpm run check:commit -- "<message>"` before committing; `--last` checks the current `HEAD` message. For a breaking change, add `!` before the colon or a `BREAKING CHANGE:` footer. The Husky commit-msg hook and PR CI run the same commitlint preset.
 
 ## Required checks
 
@@ -36,7 +29,7 @@ Scaffolding wires up the following checks using the same commands locally and in
 - Unit tests, Vue component tests, API and SQLite integration tests, and automated browser tests. API tests verify the shared HTTP contract and that manual edits and approved drafts apply the same grocery rules.
 - The Vue component line limit defined in the [frontend guide](frontend.md).
 
-The local pre-commit hook blocks a commit when any of those checks fails. CI requires them and the PR size check to pass before merge. Use isolated test data and controlled external responses so the required checks run without provider credentials.
+Run `pnpm run check` to execute all checks locally. Agents can use `pnpm run check:quiet` for one line per step and failing output only. The local pre-commit hook blocks a commit when any of those checks fails. CI requires them and the PR size check to pass before merge. Use isolated test data and controlled external responses so the required checks run without provider credentials.
 
 ## Browser tests and acceptance
 
@@ -49,7 +42,7 @@ The local pre-commit hook blocks a commit when any of those checks fails. CI req
 
 1. Open the PR and fill in the [PR template](../../.github/pull_request_template.md). Add `Resolves #NN` in the Merge outcome section only when the PR completes the issue; leave it out while further PRs or a hands-on trial are pending, so GitHub keeps the issue open.
 2. Run an independent agent review for every PR, including fixes and docs. Have the reviewer check the diff against the linked issue and the applicable engineering standards, including file placement, naming, and ownership of any changed contract. Use [Conventional Comments](https://conventionalcomments.org/) in human and agent reviews. Label the intent, such as `issue`, `suggestion`, `question`, or `nitpick`. Mark feedback as blocking or non-blocking where it affects readiness. Describe the impact and resolution for blockers.
-3. Ask the maintainer which findings to fix. Fix those, record remaining non-blocking feedback in the PR, rerun the checks and independent review, and wait for the PR checks to pass. Once all reviews are done, ask whether the PR completes the primary issue; if yes, add `Resolves #NN` in the Merge outcome section.
+3. Ask the maintainer which findings to fix. Fix those, record remaining non-blocking feedback in the PR, rerun the checks and independent review, and wait for the PR checks to pass. Use `pnpm run pr-comments` to fetch unresolved review threads. Once all reviews are done, ask whether the PR completes the primary issue; if yes, add `Resolves #NN` in the Merge outcome section.
 4. The maintainer reviews the final diff and CI results and merges the PR manually. Agents leave the merge to the maintainer. A GitHub approval is available when the maintainer is eligible to submit one. [GitHub review rules](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews)
 
 Run `gh pr list --state open` from the checkout. Open PRs are awaiting the maintainer's review.

@@ -16,4 +16,4 @@ Pin direct dependencies exactly, commit `pnpm-lock.yaml`, and use `pnpm install 
 
 ## Verification
 
-Test behavior through public interfaces and keep tests near the code they exercise. During development, run the affected test and type check. Before review, run `pnpm run check` for formatting, linting, type checking, tests, and the production build. Follow the [engineering workflow](workflow.md) for PR size limits, review, and acceptance.
+Test behavior through public interfaces and keep tests near the code they exercise. During development, run the affected test and type check. Before review, run `pnpm run check` for formatting, linting, type checking, tests, and the production build. Use `pnpm run check:quiet` for compact output and `pnpm run test:changed` for affected frontend tests. See [agent scripts](scripts.md). Follow the [engineering workflow](workflow.md) for PR size limits, review, and acceptance.

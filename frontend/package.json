@@ -7,6 +7,7 @@
     "build": "vite build",
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run",
+    "test:changed": "vitest run --changed origin/master",
     "lint": "eslint . --max-warnings 0 && stylelint \"src/**/*.{css,vue}\"",
     "lint:fix": "eslint . --fix --max-warnings 0 && stylelint \"src/**/*.{css,vue}\" --fix"
   },

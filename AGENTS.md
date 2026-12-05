@@ -26,6 +26,18 @@ Before working on a new issue, create a dedicated branch using the [branch workf
 - [Database](docs/engineering/database.md) — read before changing or reviewing SQLite queries, migrations, or persistence tests.
 - [API contracts](docs/engineering/contracts.md) — read before changing or reviewing the HTTP interface between Vue and Express.
 
+## Common actions
+
+Run these instead of restating the rule. See [agent scripts](docs/engineering/scripts.md) for usage and [external references](docs/references.md) for the tools they rely on.
+
+- Branch: `pnpm run branch-name -- <type> <issue>`
+- Commit message: `pnpm run check:commit -- "<message>"`
+- PR comments: `pnpm run pr-comments`
+- Checks: `pnpm run check:quiet`
+- File names: `pnpm run check:names`
+- PR size: `pnpm run pr-size`
+- Changed tests: `pnpm run test:changed`
+
 ## Secrets and protected files
 
 Never read or edit `.env`, `.env.*` other than `.env.example`, or key and credential files. Use `.env.example` to document configuration, and keep real secrets outside the checkout.

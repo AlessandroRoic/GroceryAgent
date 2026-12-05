@@ -1,5 +1,8 @@
 {
   "extends": "../tsconfig.json",
-  "compilerOptions": { "lib": ["ESNext", "DOM"] },
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM"],
+    "tsBuildInfoFile": "../node_modules/.cache/browser.tsbuildinfo"
+  },
   "include": ["*.ts"]
 }
