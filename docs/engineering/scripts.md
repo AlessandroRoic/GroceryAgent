@@ -14,7 +14,7 @@ Deterministic commands for repeated workflow steps. Run these instead of restati
 
 ## Branch names
 
-`pnpm run branch-name -- feat 88` fetches `origin` and creates `feat/88-<slug>` from the remote default branch. Use `--no-create` to print the name only. The slug is lowercase, hyphen-separated, and truncated to 50 characters, ending at the last hyphen when one fits.
+`pnpm run branch-name -- feat 88` fetches `origin` and creates `feat/88-<slug>` from the remote default branch. If the local branch exists, it switches to it; if `origin/<branch>` exists, it checks out and tracks that branch. Use `--no-create` to print the name only. The slug is lowercase, hyphen-separated, and truncated to 50 characters, ending at the last hyphen when one fits.
 
 ## Commit messages
 

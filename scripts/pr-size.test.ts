@@ -64,6 +64,23 @@ await test("storyPointsFromFields rejects an unsupported option", () => {
   assert.equal(storyPointsFromFields([[storyPointsField("4")]]), null);
 });
 
+await test("storyPointsFromFields ignores other issue fields", () => {
+  assert.equal(
+    storyPointsFromFields([
+      [
+        {
+          issue_field_name: "Priority",
+          data_type: "single_select",
+          single_select_option: { name: "Medium" },
+        },
+        { issue_field_name: "Story points", data_type: "text", value: "3" },
+        storyPointsField("3"),
+      ],
+    ]),
+    "3",
+  );
+});
+
 await test("parseArgs reads --points", () => {
   assert.deepEqual(parseArgs(["--points", "3"]), { points: "3" });
 });
