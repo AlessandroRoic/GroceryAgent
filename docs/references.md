@@ -7,6 +7,7 @@ Canonical links for the tools and documentation this repository relies on. Use t
 - [GitHub Actions documentation](https://docs.github.com/en/actions)
 - [GitHub CLI manual](https://cli.github.com/manual/)
 - [GitHub GraphQL API](https://docs.github.com/en/graphql)
+- [GitHub review rules](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews)
 - [Conventional Commits](https://www.conventionalcommits.org/)
 - [Conventional Comments](https://conventionalcomments.org/)
 
@@ -22,6 +23,7 @@ Canonical links for the tools and documentation this repository relies on. Use t
 
 - [Vue documentation](https://vuejs.org/guide/)
 - [Vue TypeScript guide](https://vuejs.org/guide/typescript/overview.html)
+- [Reka UI](https://reka-ui.com/)
 - [Express documentation](https://expressjs.com/)
 - [Express security best practices](https://expressjs.com/en/advanced/best-practice-security/)
 - [Express error handling](https://expressjs.com/en/guide/error-handling.html)
@@ -34,6 +36,7 @@ Canonical links for the tools and documentation this repository relies on. Use t
 ## Testing
 
 - [Playwright documentation](https://playwright.dev/docs/intro)
+- [Vitest](https://vitest.dev/)
 - [Vue Testing Library](https://testing-library.com/docs/vue-testing-library/intro/)
 - [Testing Library queries](https://testing-library.com/docs/queries/about/)
 - [Kent C. Dodds: Common mistakes with Testing Library](https://kentcdodds.com/blog/common-mistakes-with-react-testing-library)
@@ -43,5 +46,13 @@ Canonical links for the tools and documentation this repository relies on. Use t
 - [Oxlint](https://oxc.rs/docs/guide/usage/linter.html)
 - [Oxfmt](https://oxc.rs/docs/guide/usage/formatter.html)
 - [ls-lint](https://ls-lint.org/)
+- [Vite](https://vite.dev/)
+- [ESLint](https://eslint.org/docs/latest/)
+- [Stylelint](https://stylelint.io/)
+- [commitlint](https://commitlint.js.org/)
+- [Husky](https://typicode.github.io/husky/)
+- [lint-staged](https://github.com/lint-staged/lint-staged)
+- [Vue Language Tools (vue-tsc)](https://github.com/vuejs/language-tools)
 - [cubic](https://github.com/apps/cubic-dev-ai)
 - [CodeRabbit](https://github.com/apps/coderabbitai)
+- [CodeRabbit review triggers](https://kb.coderabbit.ai/articles/8856795235-how-do-i-activate-coderabbit-pro-for-my-open-source-project)

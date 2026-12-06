@@ -4,9 +4,10 @@ import {
   asNumberOrNull,
   asRecord,
   asString,
+  compactBody,
   gh,
   isMain,
-  repoName,
+  repoOwnerAndName,
   runMain,
   stripLeadingDoubleDash,
 } from "./lib.ts";
@@ -76,18 +77,6 @@ export function filterThreads(threads: readonly ReviewThread[]): ReviewThread[] 
 
 function authorLabel(author: string, isBot: boolean): string {
   return isBot ? `@${author} (bot)` : `@${author}`;
-}
-
-function compactBody(body: string): string {
-  const compact = body
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<details>[\s\S]*?<\/details>/gi, "")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-  if (!compact) {
-    return "(no text)";
-  }
-  return compact.length > 2000 ? `${compact.slice(0, 2000)}…` : compact;
 }
 
 function compactDiff(diffHunk: string): string {
@@ -252,10 +241,7 @@ export function parseArgs(argv: readonly string[]): {
 
 function main(): void {
   const { pr, includeIssueComments } = parseArgs(process.argv.slice(2));
-  const [owner, repo] = repoName().split("/");
-  if (!owner || !repo) {
-    throw new Error("Could not read the repository name.");
-  }
+  const { owner, repo } = repoOwnerAndName();
   const ref: PullRequestRef = {
     owner,
     repo,

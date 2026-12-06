@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { lastLines, parseArgs } from "./check-quiet.ts";
+import { lastLines } from "./lib.ts";
+import { parseArgs, stepsFromPackage } from "./check-quiet.ts";
 
 await test("parseArgs defaults to all steps", () => {
   assert.deepEqual(parseArgs([]), { only: [], all: false });
@@ -38,4 +39,13 @@ await test("parseArgs rejects an unknown step", () => {
 
 await test("lastLines keeps the tail", () => {
   assert.equal(lastLines("a\nb\nc", 2), "b\nc");
+});
+
+await test("check steps have no nested && and unique names", () => {
+  const steps = stepsFromPackage();
+  for (const step of steps) {
+    assert.doesNotMatch(step.command, /&&/);
+  }
+  const names = steps.map((step) => step.name);
+  assert.equal(new Set(names).size, names.length);
 });

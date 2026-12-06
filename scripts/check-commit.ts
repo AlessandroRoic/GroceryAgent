@@ -34,23 +34,30 @@ function lastCommitMessage(): string {
   }).trim();
 }
 
-function validate(message: string): void {
+export function validateMessage(message: string): void {
   try {
     execSync("pnpm exec commitlint", {
       input: message,
       encoding: "utf8",
       stdio: ["pipe", "pipe", "pipe"],
     });
-    console.log("Commit message OK.");
   } catch (error) {
-    console.error(errorOutput(error) || (error instanceof Error ? error.message : String(error)));
-    process.exitCode = 1;
+    throw new Error(
+      errorOutput(error) || (error instanceof Error ? error.message : String(error)),
+      { cause: error },
+    );
   }
 }
 
 function main(): void {
   const input = parseArgs(process.argv.slice(2));
-  validate(input.kind === "last" ? lastCommitMessage() : input.message);
+  try {
+    validateMessage(input.kind === "last" ? lastCommitMessage() : input.message);
+    console.log("Commit message OK.");
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  }
 }
 
 if (isMain(import.meta.url)) {

@@ -10,7 +10,9 @@ Use the gh CLI from this repository.
   Expected: AlessandroRoic/GroceryAgent.
 - Create: gh issue create --title "..." --body-file <path>
 - Read: gh issue view <number> --json number,title,body,labels,comments
+- Read compactly: pnpm run issue -- <number> [--comments]
 - List: gh issue list --state open --json number,title,body,labels
+- List compactly: pnpm run issues [--label <label>] [--state <state>] [--limit <n>]
 - Comment: gh issue comment <number> --body-file <path>
 - Label: gh issue edit <number> --add-label "<label>"
 - Remove label: gh issue edit <number> --remove-label "<label>"

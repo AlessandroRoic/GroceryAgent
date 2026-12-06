@@ -31,8 +31,16 @@ Before working on a new issue, create a dedicated branch using the [branch workf
 Run these instead of restating the rule. See [agent scripts](docs/engineering/scripts.md) for usage and [external references](docs/references.md) for the tools they rely on.
 
 - Branch: `pnpm run branch-name -- <type> <issue>`
+- Issue: `pnpm run issue -- <number>`
+- Issues: `pnpm run issues`
 - Commit message: `pnpm run check:commit -- "<message>"`
+- Commit: `pnpm run commit -- "<message>"`
 - PR comments: `pnpm run pr-comments`
+- PR status: `pnpm run pr-status`
+- PRs: `pnpm run prs`
+- Reply to a thread: `pnpm run reply-thread <id> --body-file <path>`
+- Resolve a thread: `pnpm run resolve-thread <id>`
+- CI log: `pnpm run ci-log`
 - Checks: `pnpm run check:quiet`
 - Fast checks: `pnpm run check:fast`
 - File names: `pnpm run check:names`

@@ -68,6 +68,36 @@ export function asBoolean(value: unknown): boolean {
   return value;
 }
 
+export function storyPointsFromFields(value: unknown): StoryPoints | null {
+  if (!Array.isArray(value)) {
+    throw new Error("Could not read the issue fields.");
+  }
+  const flattened: unknown[] = [];
+  for (const page of value) {
+    if (Array.isArray(page)) {
+      flattened.push(...Array.from(page, (item: unknown) => item));
+    }
+  }
+  const matches = flattened.filter(
+    (field) =>
+      isRecord(field) &&
+      field["issue_field_name"] === "Story points" &&
+      field["data_type"] === "single_select",
+  );
+  if (matches.length !== 1) {
+    return null;
+  }
+  const first = matches[0];
+  if (!isRecord(first)) {
+    return null;
+  }
+  const option = first["single_select_option"];
+  if (!isRecord(option) || typeof option["name"] !== "string" || !isStoryPoints(option["name"])) {
+    return null;
+  }
+  return option["name"];
+}
+
 export function countFiles(output: string): number {
   return output.split("\0").filter(Boolean).length;
 }
@@ -131,11 +161,37 @@ export function errorOutput(error: unknown): string {
     .trim();
 }
 
+export function errorStdout(error: unknown): string {
+  if (typeof error !== "object" || error === null) {
+    return "";
+  }
+  const stdout: unknown = Reflect.get(error, "stdout");
+  return typeof stdout === "string" ? stdout.trim() : "";
+}
+
+export function compactBody(body: string): string {
+  const compact = body
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<details>[\s\S]*?<\/details>/gi, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  if (!compact) {
+    return "(no text)";
+  }
+  return compact.length > 2000 ? `${compact.slice(0, 2000)}…` : compact;
+}
+
+export function lastLines(text: string, count: number): string {
+  const lines = text.split("\n");
+  return lines.slice(Math.max(0, lines.length - count)).join("\n");
+}
+
 export function gh(args: readonly string[]): string {
   try {
     return execFileSync("gh", args, {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
+      maxBuffer: 50 * 1024 * 1024,
     }).trim();
   } catch (error) {
     throw new Error(
@@ -147,6 +203,52 @@ export function gh(args: readonly string[]): string {
 
 export function repoName(): string {
   return gh(["repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"]);
+}
+
+export function repoOwnerAndName(): { owner: string; repo: string } {
+  const [owner, repo] = repoName().split("/");
+  if (!owner || !repo) {
+    throw new Error("Could not read the repository name.");
+  }
+  return { owner, repo };
+}
+
+export function fetchStoryPoints(issue: number): StoryPoints | null {
+  const repo = repoName();
+  const json = gh([
+    "api",
+    `repos/${repo}/issues/${issue}/issue-field-values`,
+    "--paginate",
+    "--slurp",
+  ]);
+  return storyPointsFromFields(JSON.parse(json));
+}
+
+export function baseBranch(): string {
+  try {
+    return execFileSync("git", ["symbolic-ref", "refs/remotes/origin/HEAD", "--short"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    for (const candidate of ["origin/master", "origin/main"]) {
+      try {
+        execFileSync("git", ["show-ref", "--verify", "--quiet", `refs/remotes/${candidate}`], {
+          stdio: "ignore",
+        });
+        return candidate;
+      } catch {
+        // Try the next candidate.
+      }
+    }
+    return "origin/master";
+  }
+}
+
+export function currentBranch(): string {
+  return execFileSync("git", ["branch", "--show-current"], {
+    encoding: "utf8",
+  }).trim();
 }
 
 export function isMain(metaUrl: string): boolean {

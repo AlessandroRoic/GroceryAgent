@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { countFiles, formatSummary, parseLimits, readLimit } from "./lib.ts";
-import { parseArgs, parseIssueFromBranch, storyPointsFromFields } from "./pr-size.ts";
+import { countFiles, formatSummary, parseLimits, readLimit, storyPointsFromFields } from "./lib.ts";
+import { parseArgs, parseIssueFromBranch } from "./pr-size.ts";
 
 await test("parseIssueFromBranch reads the issue number", () => {
   assert.equal(parseIssueFromBranch("feat/88-add-scripts"), 88);

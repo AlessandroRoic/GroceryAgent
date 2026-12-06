@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 
 import {
+  baseBranch,
   branchTypes,
   gh,
   isBranchType,
@@ -75,17 +76,6 @@ function branchExists(branch: string): boolean {
   return refExists(`refs/heads/${branch}`);
 }
 
-function remoteDefaultBranch(): string {
-  try {
-    return execFileSync("git", ["symbolic-ref", "refs/remotes/origin/HEAD", "--short"], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    }).trim();
-  } catch {
-    return "origin/master";
-  }
-}
-
 function remoteBranchExists(branch: string): boolean {
   return refExists(`refs/remotes/origin/${branch}`);
 }
@@ -110,7 +100,7 @@ function main(): void {
     console.log(`Checked out ${branch} from origin.`);
     return;
   }
-  execFileSync("git", ["switch", "-c", branch, remoteDefaultBranch()], {
+  execFileSync("git", ["switch", "-c", branch, baseBranch()], {
     stdio: "inherit",
   });
   console.log(`Created ${branch}.`);

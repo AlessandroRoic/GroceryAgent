@@ -1,11 +1,18 @@
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-import { errorOutput, isMain, isRecord, runMain, stripLeadingDoubleDash } from "./lib.ts";
+import {
+  errorOutput,
+  isMain,
+  isRecord,
+  lastLines,
+  runMain,
+  stripLeadingDoubleDash,
+} from "./lib.ts";
 
 type Step = { name: string; command: string };
 
-function stepsFromPackage(): Step[] {
+export function stepsFromPackage(): Step[] {
   const parsed: unknown = JSON.parse(
     readFileSync(new URL("../package.json", import.meta.url), "utf8"),
   );
@@ -55,11 +62,6 @@ export function parseArgs(argv: readonly string[]): {
     }
   }
   return { only, all };
-}
-
-export function lastLines(text: string, count: number): string {
-  const lines = text.split("\n");
-  return lines.slice(Math.max(0, lines.length - count)).join("\n");
 }
 
 function runStep(step: Step): boolean {

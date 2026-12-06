@@ -1,15 +1,15 @@
 import { execFileSync } from "node:child_process";
 
 import {
+  baseBranch,
   branchTypes,
   changedFileCount,
+  currentBranch,
+  fetchStoryPoints,
   formatSummary,
-  gh,
   isMain,
-  isRecord,
   isStoryPoints,
   readSizeLimit,
-  repoName,
   runMain,
   stripLeadingDoubleDash,
   type StoryPoints,
@@ -25,46 +25,8 @@ export function parseIssueFromBranch(branch: string): number {
   return Number(match[1]);
 }
 
-export function storyPointsFromFields(value: unknown): StoryPoints | null {
-  if (!Array.isArray(value)) {
-    throw new Error("Could not read the issue fields.");
-  }
-  const flattened: unknown[] = [];
-  for (const page of value) {
-    if (Array.isArray(page)) {
-      flattened.push(...Array.from(page, (item: unknown) => item));
-    }
-  }
-  const matches = flattened.filter(
-    (field) =>
-      isRecord(field) &&
-      field["issue_field_name"] === "Story points" &&
-      field["data_type"] === "single_select",
-  );
-  if (matches.length !== 1) {
-    return null;
-  }
-  const first = matches[0];
-  if (!isRecord(first)) {
-    return null;
-  }
-  const option = first["single_select_option"];
-  if (!isRecord(option) || typeof option["name"] !== "string" || !isStoryPoints(option["name"])) {
-    return null;
-  }
-  return option["name"];
-}
-
 function storyPoints(issue: number): StoryPoints {
-  const repo = repoName();
-  const fieldsJson = gh([
-    "api",
-    `repos/${repo}/issues/${issue}/issue-field-values`,
-    "--paginate",
-    "--slurp",
-  ]);
-  const parsed: unknown = JSON.parse(fieldsJson);
-  const points = storyPointsFromFields(parsed);
+  const points = fetchStoryPoints(issue);
   if (!points) {
     throw new Error(`Set the Story points field on issue #${issue} to 1, 2, 3, or 5.`);
   }
@@ -94,12 +56,9 @@ export function parseArgs(argv: readonly string[]): {
 
 function main(): void {
   const { points: override } = parseArgs(process.argv.slice(2));
-  const branch = execFileSync("git", ["branch", "--show-current"], {
-    encoding: "utf8",
-  }).trim();
-  const issue = parseIssueFromBranch(branch);
+  const issue = parseIssueFromBranch(currentBranch());
   const points = override ?? storyPoints(issue);
-  const base = execFileSync("git", ["merge-base", "origin/master", "HEAD"], {
+  const base = execFileSync("git", ["merge-base", baseBranch(), "HEAD"], {
     encoding: "utf8",
   }).trim();
   const count = changedFileCount(base);
