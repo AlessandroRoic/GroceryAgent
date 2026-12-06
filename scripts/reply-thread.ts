@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import { asRecord, asString, gh, isMain, runMain, stripLeadingDoubleDash } from "./lib.ts";
+import { asRecord, asString, gh, isMain, parseFlags, runMain, singleValue } from "./lib.ts";
 
 export type ReplyInput = {
   threadId: string;
@@ -17,38 +17,16 @@ mutation($threadId: ID!, $body: String!) {
 `;
 
 export function parseArgs(argv: readonly string[]): ReplyInput {
-  const args = stripLeadingDoubleDash(argv);
-  let threadId: string | null = null;
-  let body: string | null = null;
-  let bodyFile: string | null = null;
-  for (let index = 0; index < args.length; index += 1) {
-    const arg = args[index];
-    if (arg === undefined) {
-      continue;
-    }
-    if (arg === "--body") {
-      const value = args[index + 1];
-      if (!value) {
-        throw new Error("--body needs text.");
-      }
-      body = value;
-      index += 1;
-    } else if (arg === "--body-file") {
-      const value = args[index + 1];
-      if (!value) {
-        throw new Error("--body-file needs a path.");
-      }
-      bodyFile = value;
-      index += 1;
-    } else if (threadId === null) {
-      threadId = arg;
-    } else {
-      throw new Error(`Unknown argument: ${arg ?? ""}`);
-    }
-  }
+  const parsed = parseFlags(argv, { valueFlags: ["--body", "--body-file"] });
+  const [threadId, ...extra] = parsed.positionals;
   if (!threadId) {
     throw new Error("Provide a review thread id.");
   }
+  if (extra.length > 0) {
+    throw new Error(`Unknown argument: ${extra[0]}`);
+  }
+  const body = singleValue(parsed, "--body");
+  const bodyFile = singleValue(parsed, "--body-file");
   if (body === null && bodyFile === null) {
     throw new Error("Provide --body or --body-file.");
   }

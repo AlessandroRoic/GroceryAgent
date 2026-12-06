@@ -68,6 +68,30 @@ export function asBoolean(value: unknown): boolean {
   return value;
 }
 
+export type CheckBucket = "pass" | "fail" | "pending" | "skipped";
+
+export function checkBucket(value: string): CheckBucket {
+  switch (value) {
+    case "SUCCESS":
+    case "NEUTRAL":
+    case "pass":
+      return "pass";
+    case "SKIPPED":
+    case "skipping":
+      return "skipped";
+    case "FAILURE":
+    case "CANCELLED":
+    case "TIMED_OUT":
+    case "ACTION_REQUIRED":
+    case "ERROR":
+    case "fail":
+    case "cancel":
+      return "fail";
+    default:
+      return "pending";
+  }
+}
+
 export function storyPointsFromFields(value: unknown): StoryPoints | null {
   if (!Array.isArray(value)) {
     throw new Error("Could not read the issue fields.");
@@ -149,6 +173,60 @@ export function stripLeadingDoubleDash(argv: readonly string[]): readonly string
   return argv[0] === "--" ? argv.slice(1) : argv;
 }
 
+export type FlagOptions = {
+  valueFlags?: readonly string[];
+  booleanFlags?: readonly string[];
+};
+
+export type ParsedFlags = {
+  values: Map<string, string[]>;
+  flags: Set<string>;
+  positionals: string[];
+};
+
+export function parseFlags(argv: readonly string[], options: FlagOptions = {}): ParsedFlags {
+  const args = stripLeadingDoubleDash(argv);
+  const valueFlags = options.valueFlags ?? [];
+  const booleanFlags = options.booleanFlags ?? [];
+  const values = new Map<string, string[]>();
+  const flags = new Set<string>();
+  const positionals: string[] = [];
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index];
+    if (arg === undefined) {
+      continue;
+    }
+    if (booleanFlags.includes(arg)) {
+      flags.add(arg);
+    } else if (valueFlags.includes(arg)) {
+      const value = args[index + 1];
+      if (value === undefined) {
+        throw new Error(`${arg} needs a value.`);
+      }
+      const existing = values.get(arg) ?? [];
+      existing.push(value);
+      values.set(arg, existing);
+      index += 1;
+    } else if (arg.startsWith("--")) {
+      throw new Error(`Unknown argument: ${arg}`);
+    } else {
+      positionals.push(arg);
+    }
+  }
+  return { values, flags, positionals };
+}
+
+export function singleValue(parsed: ParsedFlags, flag: string): string | null {
+  const values = parsed.values.get(flag);
+  if (!values || values.length === 0) {
+    return null;
+  }
+  if (values.length > 1) {
+    throw new Error(`${flag} can be used once.`);
+  }
+  return values[0] ?? null;
+}
+
 export function errorOutput(error: unknown): string {
   if (typeof error !== "object" || error === null) {
     return "";
@@ -169,6 +247,10 @@ export function errorStdout(error: unknown): string {
   return typeof stdout === "string" ? stdout.trim() : "";
 }
 
+export function truncate(text: string, max: number): string {
+  return text.length > max ? `${text.slice(0, max)}…` : text;
+}
+
 export function compactBody(body: string): string {
   const compact = body
     .replace(/<!--[\s\S]*?-->/g, "")
@@ -178,7 +260,7 @@ export function compactBody(body: string): string {
   if (!compact) {
     return "(no text)";
   }
-  return compact.length > 2000 ? `${compact.slice(0, 2000)}…` : compact;
+  return truncate(compact, 2000);
 }
 
 export function lastLines(text: string, count: number): string {
@@ -211,6 +293,19 @@ export function repoOwnerAndName(): { owner: string; repo: string } {
     throw new Error("Could not read the repository name.");
   }
   return { owner, repo };
+}
+
+export function pullRequestNumber(): number {
+  try {
+    const value = gh(["pr", "view", "--json", "number", "--jq", ".number"]);
+    const number = Number(value);
+    if (Number.isSafeInteger(number) && number > 0) {
+      return number;
+    }
+  } catch {
+    // Fall through to the actionable error below.
+  }
+  throw new Error("No open pull request for the current branch. Pass --pr <number>.");
 }
 
 export function fetchStoryPoints(issue: number): StoryPoints | null {

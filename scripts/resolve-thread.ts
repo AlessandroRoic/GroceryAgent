@@ -1,4 +1,4 @@
-import { asBoolean, asRecord, gh, isMain, runMain, stripLeadingDoubleDash } from "./lib.ts";
+import { asBoolean, asRecord, gh, isMain, parseFlags, runMain } from "./lib.ts";
 
 const resolveMutation = `
 mutation($threadId: ID!) {
@@ -9,11 +9,11 @@ mutation($threadId: ID!) {
 `;
 
 export function parseArgs(argv: readonly string[]): { threadId: string } {
-  const args = stripLeadingDoubleDash(argv);
-  if (args.length !== 1 || !args[0]) {
+  const parsed = parseFlags(argv);
+  if (parsed.positionals.length !== 1 || !parsed.positionals[0]) {
     throw new Error("Provide one review thread id.");
   }
-  return { threadId: args[0] };
+  return { threadId: parsed.positionals[0] };
 }
 
 function main(): void {

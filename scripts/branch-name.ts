@@ -6,8 +6,8 @@ import {
   gh,
   isBranchType,
   isMain,
+  parseFlags,
   runMain,
-  stripLeadingDoubleDash,
   type BranchType,
 } from "./lib.ts";
 
@@ -37,23 +37,21 @@ export function parseArgs(argv: readonly string[]): {
   issue: number;
   create: boolean;
 } {
-  const args = stripLeadingDoubleDash(argv);
-  const [type, issueText, ...flags] = args;
+  const parsed = parseFlags(argv, { booleanFlags: ["--no-create"] });
+  const [type, issueText, ...extra] = parsed.positionals;
   if (!type || !isBranchType(type)) {
     throw new Error(`Use a branch type: ${branchTypes.join(", ")}.`);
   }
   if (!issueText || !/^[1-9][0-9]*$/.test(issueText)) {
     throw new Error("Provide a positive issue number.");
   }
-  for (const flag of flags) {
-    if (flag !== "--no-create") {
-      throw new Error(`Unknown argument: ${flag}`);
-    }
+  if (extra.length > 0) {
+    throw new Error(`Unknown argument: ${extra[0]}`);
   }
   return {
     type,
     issue: Number(issueText),
-    create: !flags.includes("--no-create"),
+    create: !parsed.flags.has("--no-create"),
   };
 }
 

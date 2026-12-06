@@ -1,27 +1,19 @@
 import { execFileSync, execSync } from "node:child_process";
 
-import { errorOutput, isMain, runMain, stripLeadingDoubleDash } from "./lib.ts";
+import { errorOutput, isMain, parseFlags, runMain } from "./lib.ts";
 
 export type CommitCheckInput = { kind: "message"; message: string } | { kind: "last" };
 
 export function parseArgs(argv: readonly string[]): CommitCheckInput {
-  const args = stripLeadingDoubleDash(argv);
-  let last = false;
-  const parts: string[] = [];
-  for (const arg of args) {
-    if (arg === "--last") {
-      last = true;
-    } else {
-      parts.push(arg);
-    }
-  }
-  if (last && parts.length > 0) {
+  const parsed = parseFlags(argv, { booleanFlags: ["--last"] });
+  const last = parsed.flags.has("--last");
+  const message = parsed.positionals.join(" ").trim();
+  if (last && message.length > 0) {
     throw new Error("Use either a message or --last, not both.");
   }
   if (last) {
     return { kind: "last" };
   }
-  const message = parts.join(" ").trim();
   if (!message) {
     throw new Error('Provide a message: pnpm run check:commit -- "feat: add thing"');
   }

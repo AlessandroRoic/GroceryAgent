@@ -86,7 +86,7 @@ await test("parseArgs reads --points", () => {
 });
 
 await test("parseArgs rejects a missing --points value", () => {
-  assert.throws(() => parseArgs(["--points"]), /--points must be/);
+  assert.throws(() => parseArgs(["--points"]), /--points needs a value/);
 });
 
 await test("parseArgs rejects an invalid --points value", () => {

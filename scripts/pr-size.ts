@@ -9,9 +9,10 @@ import {
   formatSummary,
   isMain,
   isStoryPoints,
+  parseFlags,
   readSizeLimit,
   runMain,
-  stripLeadingDoubleDash,
+  singleValue,
   type StoryPoints,
 } from "./lib.ts";
 
@@ -36,20 +37,10 @@ function storyPoints(issue: number): StoryPoints {
 export function parseArgs(argv: readonly string[]): {
   points: StoryPoints | null;
 } {
-  const args = stripLeadingDoubleDash(argv);
-  let points: StoryPoints | null = null;
-  for (let index = 0; index < args.length; index += 1) {
-    const arg = args[index];
-    if (arg === "--points") {
-      const value = args[index + 1];
-      if (!value || !isStoryPoints(value)) {
-        throw new Error("--points must be 1, 2, 3, or 5.");
-      }
-      points = value;
-      index += 1;
-    } else {
-      throw new Error(`Unknown argument: ${arg ?? ""}`);
-    }
+  const parsed = parseFlags(argv, { valueFlags: ["--points"] });
+  const points = singleValue(parsed, "--points");
+  if (points !== null && !isStoryPoints(points)) {
+    throw new Error("--points must be 1, 2, 3, or 5.");
   }
   return { points };
 }

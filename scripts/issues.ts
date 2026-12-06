@@ -4,49 +4,36 @@ import {
   asString,
   gh,
   isMain,
+  parseFlags,
   runMain,
-  stripLeadingDoubleDash,
+  singleValue,
 } from "./lib.ts";
 
-export type IssueSummary = { number: number; title: string; state: string; labels: string[] };
+export type IssueSummary = {
+  number: number;
+  title: string;
+  state: string;
+  labels: string[];
+};
 
 export function parseArgs(argv: readonly string[]): {
   label: string | null;
   state: string;
   limit: number;
 } {
-  const args = stripLeadingDoubleDash(argv);
-  let label: string | null = null;
-  let state = "open";
-  let limit = 20;
-  for (let index = 0; index < args.length; index += 1) {
-    const arg = args[index];
-    if (arg === "--label") {
-      const value = args[index + 1];
-      if (!value) {
-        throw new Error("--label needs a label name.");
-      }
-      label = value;
-      index += 1;
-    } else if (arg === "--state") {
-      const value = args[index + 1];
-      if (!value || !["open", "closed", "all"].includes(value)) {
-        throw new Error("--state must be open, closed, or all.");
-      }
-      state = value;
-      index += 1;
-    } else if (arg === "--limit") {
-      const value = args[index + 1];
-      if (!value || !/^[1-9][0-9]*$/.test(value)) {
-        throw new Error("--limit needs a positive number.");
-      }
-      limit = Number(value);
-      index += 1;
-    } else {
-      throw new Error(`Unknown argument: ${arg ?? ""}`);
-    }
+  const parsed = parseFlags(argv, {
+    valueFlags: ["--label", "--state", "--limit"],
+  });
+  const label = singleValue(parsed, "--label");
+  const state = singleValue(parsed, "--state") ?? "open";
+  const limitValue = singleValue(parsed, "--limit");
+  if (!["open", "closed", "all"].includes(state)) {
+    throw new Error("--state must be open, closed, or all.");
   }
-  return { label, state, limit };
+  if (limitValue !== null && !/^[1-9][0-9]*$/.test(limitValue)) {
+    throw new Error("--limit needs a positive number.");
+  }
+  return { label, state, limit: limitValue === null ? 20 : Number(limitValue) };
 }
 
 function fetchIssues(label: string | null, state: string, limit: number): IssueSummary[] {

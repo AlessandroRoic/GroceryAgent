@@ -37,6 +37,7 @@ Canonical links for the tools and documentation this repository relies on. Use t
 
 - [Playwright documentation](https://playwright.dev/docs/intro)
 - [Vitest](https://vitest.dev/)
+- [Vue testing guide](https://vuejs.org/guide/scaling-up/testing.html)
 - [Vue Testing Library](https://testing-library.com/docs/vue-testing-library/intro/)
 - [Testing Library queries](https://testing-library.com/docs/queries/about/)
 - [Kent C. Dodds: Common mistakes with Testing Library](https://kentcdodds.com/blog/common-mistakes-with-react-testing-library)

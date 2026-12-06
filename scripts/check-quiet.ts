@@ -1,14 +1,7 @@
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-import {
-  errorOutput,
-  isMain,
-  isRecord,
-  lastLines,
-  runMain,
-  stripLeadingDoubleDash,
-} from "./lib.ts";
+import { errorOutput, isMain, isRecord, lastLines, parseFlags, runMain } from "./lib.ts";
 
 type Step = { name: string; command: string };
 
@@ -33,35 +26,29 @@ export function parseArgs(argv: readonly string[]): {
   only: string[];
   all: boolean;
 } {
-  const args = stripLeadingDoubleDash(argv);
+  const parsed = parseFlags(argv, {
+    valueFlags: ["--only"],
+    booleanFlags: ["--all"],
+  });
   const steps = stepsFromPackage();
   const stepNames = steps.map((step) => step.name);
   const only: string[] = [];
-  let all = false;
-  for (let index = 0; index < args.length; index += 1) {
-    const arg = args[index];
-    if (arg === "--all") {
-      all = true;
-    } else if (arg === "--only") {
-      const names = (args[index + 1] ?? "")
-        .split(",")
-        .map((name) => name.trim())
-        .filter((name) => name.length > 0);
-      if (names.length === 0) {
-        throw new Error(`--only needs one of: ${stepNames.join(", ")}.`);
+  for (const value of parsed.values.get("--only") ?? []) {
+    const names = value
+      .split(",")
+      .map((name) => name.trim())
+      .filter((name) => name.length > 0);
+    if (names.length === 0) {
+      throw new Error(`--only needs one of: ${stepNames.join(", ")}.`);
+    }
+    for (const name of names) {
+      if (!stepNames.includes(name)) {
+        throw new Error(`Unknown step: ${name}. Use one of: ${stepNames.join(", ")}.`);
       }
-      for (const name of names) {
-        if (!stepNames.includes(name)) {
-          throw new Error(`Unknown step: ${name}. Use one of: ${stepNames.join(", ")}.`);
-        }
-        only.push(name);
-      }
-      index += 1;
-    } else {
-      throw new Error(`Unknown argument: ${arg ?? ""}`);
+      only.push(name);
     }
   }
-  return { only, all };
+  return { only, all: parsed.flags.has("--all") };
 }
 
 function runStep(step: Step): boolean {

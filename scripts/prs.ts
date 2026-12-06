@@ -3,10 +3,12 @@ import {
   asNumber,
   asRecord,
   asString,
+  checkBucket,
   gh,
   isMain,
+  parseFlags,
   runMain,
-  stripLeadingDoubleDash,
+  singleValue,
 } from "./lib.ts";
 
 export type PrSummary = {
@@ -24,30 +26,16 @@ export function parseArgs(argv: readonly string[]): {
   state: string;
   limit: number;
 } {
-  const args = stripLeadingDoubleDash(argv);
-  let state = "open";
-  let limit = 20;
-  for (let index = 0; index < args.length; index += 1) {
-    const arg = args[index];
-    if (arg === "--state") {
-      const value = args[index + 1];
-      if (!value || !["open", "closed", "merged", "all"].includes(value)) {
-        throw new Error("--state must be open, closed, merged, or all.");
-      }
-      state = value;
-      index += 1;
-    } else if (arg === "--limit") {
-      const value = args[index + 1];
-      if (!value || !/^[1-9][0-9]*$/.test(value)) {
-        throw new Error("--limit needs a positive number.");
-      }
-      limit = Number(value);
-      index += 1;
-    } else {
-      throw new Error(`Unknown argument: ${arg ?? ""}`);
-    }
+  const parsed = parseFlags(argv, { valueFlags: ["--state", "--limit"] });
+  const state = singleValue(parsed, "--state") ?? "open";
+  const limitValue = singleValue(parsed, "--limit");
+  if (!["open", "closed", "merged", "all"].includes(state)) {
+    throw new Error("--state must be open, closed, merged, or all.");
   }
-  return { state, limit };
+  if (limitValue !== null && !/^[1-9][0-9]*$/.test(limitValue)) {
+    throw new Error("--limit needs a positive number.");
+  }
+  return { state, limit: limitValue === null ? 20 : Number(limitValue) };
 }
 
 export function checkSummary(rollup: unknown): string {
@@ -57,27 +45,26 @@ export function checkSummary(rollup: unknown): string {
   let passed = 0;
   let failed = 0;
   let pending = 0;
+  let skipped = 0;
   for (const item of rollup) {
     const record = asRecord(item);
     const conclusion = record["conclusion"];
     const state = record["state"];
     const value =
       typeof conclusion === "string" ? conclusion : typeof state === "string" ? state : "";
-    if (value === "SUCCESS" || value === "NEUTRAL" || value === "SKIPPED") {
+    const bucket = checkBucket(value);
+    if (bucket === "pass") {
       passed += 1;
-    } else if (
-      value === "FAILURE" ||
-      value === "CANCELLED" ||
-      value === "TIMED_OUT" ||
-      value === "ACTION_REQUIRED" ||
-      value === "ERROR"
-    ) {
+    } else if (bucket === "fail") {
       failed += 1;
+    } else if (bucket === "skipped") {
+      skipped += 1;
     } else {
       pending += 1;
     }
   }
-  return `${passed} passed, ${failed} failed, ${pending} pending`;
+  const summary = `${passed} passed, ${failed} failed, ${pending} pending`;
+  return skipped > 0 ? `${summary}, ${skipped} skipped` : summary;
 }
 
 function fetchPrs(state: string, limit: number): PrSummary[] {

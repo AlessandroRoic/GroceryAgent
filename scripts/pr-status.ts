@@ -3,12 +3,15 @@ import {
   asNumber,
   asRecord,
   asString,
+  checkBucket,
   errorStdout,
   gh,
   isMain,
+  parseFlags,
+  pullRequestNumber,
   repoOwnerAndName,
   runMain,
-  stripLeadingDoubleDash,
+  singleValue,
 } from "./lib.ts";
 
 export type Check = { name: string; state: string; bucket: string };
@@ -27,22 +30,12 @@ export type PrStatus = {
 };
 
 export function parseArgs(argv: readonly string[]): { pr: number | null } {
-  const args = stripLeadingDoubleDash(argv);
-  let pr: number | null = null;
-  for (let index = 0; index < args.length; index += 1) {
-    const arg = args[index];
-    if (arg === "--pr") {
-      const value = args[index + 1];
-      if (!value || !/^[1-9][0-9]*$/.test(value)) {
-        throw new Error("--pr needs a positive pull request number.");
-      }
-      pr = Number(value);
-      index += 1;
-    } else {
-      throw new Error(`Unknown argument: ${arg ?? ""}`);
-    }
+  const parsed = parseFlags(argv, { valueFlags: ["--pr"] });
+  const prValue = singleValue(parsed, "--pr");
+  if (prValue !== null && !/^[1-9][0-9]*$/.test(prValue)) {
+    throw new Error("--pr needs a positive pull request number.");
   }
-  return { pr };
+  return { pr: prValue === null ? null : Number(prValue) };
 }
 
 function parseCheck(value: unknown): Check {
@@ -54,16 +47,18 @@ function parseCheck(value: unknown): Check {
   };
 }
 
-function fetchPr(pr: number | null): Omit<PrStatus, "checks" | "unresolvedThreads"> {
-  const args = ["pr", "view"];
-  if (pr !== null) {
-    args.push(String(pr));
-  }
-  args.push(
-    "--json",
-    "number,title,state,isDraft,mergeable,reviewDecision,url,headRefName,baseRefName",
+function fetchPr(pr: number): Omit<PrStatus, "checks" | "unresolvedThreads"> {
+  const record = asRecord(
+    JSON.parse(
+      gh([
+        "pr",
+        "view",
+        String(pr),
+        "--json",
+        "number,title,state,isDraft,mergeable,reviewDecision,url,headRefName,baseRefName",
+      ]),
+    ),
   );
-  const record = asRecord(JSON.parse(gh(args)));
   return {
     number: asNumber(record["number"]),
     title: asString(record["title"]),
@@ -147,12 +142,11 @@ function fetchUnresolvedThreads(pr: number): number {
 
 export function formatStatus(status: PrStatus): string {
   const checks = status.checks;
-  const passed = checks.filter((check) => check.bucket === "pass").length;
-  const failed = checks.filter((check) => check.bucket === "fail").length;
-  const pending = checks.filter((check) => check.bucket === "pending").length;
-  const skipped = checks.filter(
-    (check) => check.bucket === "skipping" || check.bucket === "cancel",
-  ).length;
+  const buckets = checks.map((check) => checkBucket(check.bucket));
+  const passed = buckets.filter((bucket) => bucket === "pass").length;
+  const failed = buckets.filter((bucket) => bucket === "fail").length;
+  const pending = buckets.filter((bucket) => bucket === "pending").length;
+  const skipped = buckets.filter((bucket) => bucket === "skipped").length;
   const summary = [`${passed} passed`, `${failed} failed`, `${pending} pending`];
   if (skipped > 0) {
     summary.push(`${skipped} skipped`);
@@ -177,7 +171,7 @@ export function formatStatus(status: PrStatus): string {
 
 function main(): void {
   const { pr } = parseArgs(process.argv.slice(2));
-  const base = fetchPr(pr);
+  const base = fetchPr(pr ?? pullRequestNumber());
   const status: PrStatus = {
     ...base,
     checks: fetchChecks(base.number),

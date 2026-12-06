@@ -7,9 +7,12 @@ import {
   compactBody,
   gh,
   isMain,
+  parseFlags,
+  truncate,
+  pullRequestNumber,
   repoOwnerAndName,
   runMain,
-  stripLeadingDoubleDash,
+  singleValue,
 } from "./lib.ts";
 
 export type ReviewThread = {
@@ -84,7 +87,7 @@ function compactDiff(diffHunk: string): string {
   if (!compact) {
     return "";
   }
-  return compact.length > 2000 ? `${compact.slice(0, 2000)}…` : compact;
+  return truncate(compact, 2000);
 }
 
 function formatBlocks(header: string, blocks: readonly string[]): string {
@@ -127,19 +130,6 @@ export function formatIssueComments(comments: readonly IssueComment[]): string {
     ].join("\n"),
   );
   return formatBlocks(`## PR comments (${comments.length})`, blocks);
-}
-
-function pullRequestNumber(): number {
-  try {
-    const value = gh(["pr", "view", "--json", "number", "--jq", ".number"]);
-    const number = Number(value);
-    if (Number.isSafeInteger(number) && number > 0) {
-      return number;
-    }
-  } catch {
-    // Fall through to the actionable error below.
-  }
-  throw new Error("No open pull request for the current branch. Pass --pr <number>.");
 }
 
 const reviewThreadsQuery = `
@@ -218,25 +208,18 @@ export function parseArgs(argv: readonly string[]): {
   pr: number | null;
   includeIssueComments: boolean;
 } {
-  const args = stripLeadingDoubleDash(argv);
-  let pr: number | null = null;
-  let includeIssueComments = false;
-  for (let index = 0; index < args.length; index += 1) {
-    const arg = args[index];
-    if (arg === "--include-issue-comments") {
-      includeIssueComments = true;
-    } else if (arg === "--pr") {
-      const value = args[index + 1];
-      if (!value || !/^[1-9][0-9]*$/.test(value)) {
-        throw new Error("--pr needs a positive pull request number.");
-      }
-      pr = Number(value);
-      index += 1;
-    } else {
-      throw new Error(`Unknown argument: ${arg ?? ""}`);
-    }
+  const parsed = parseFlags(argv, {
+    valueFlags: ["--pr"],
+    booleanFlags: ["--include-issue-comments"],
+  });
+  const prValue = singleValue(parsed, "--pr");
+  if (prValue !== null && !/^[1-9][0-9]*$/.test(prValue)) {
+    throw new Error("--pr needs a positive pull request number.");
   }
-  return { pr, includeIssueComments };
+  return {
+    pr: prValue === null ? null : Number(prValue),
+    includeIssueComments: parsed.flags.has("--include-issue-comments"),
+  };
 }
 
 function main(): void {

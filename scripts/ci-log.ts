@@ -6,8 +6,9 @@ import {
   gh,
   isMain,
   lastLines,
+  parseFlags,
   runMain,
-  stripLeadingDoubleDash,
+  singleValue,
 } from "./lib.ts";
 
 export type JobStep = { name: string; conclusion: string | null };
@@ -24,30 +25,19 @@ export function parseArgs(argv: readonly string[]): {
   run: number | null;
   tail: number;
 } {
-  const args = stripLeadingDoubleDash(argv);
-  let run: number | null = null;
-  let tail = 30;
-  for (let index = 0; index < args.length; index += 1) {
-    const arg = args[index];
-    if (arg === "--run") {
-      const value = args[index + 1];
-      if (!value || !/^[1-9][0-9]*$/.test(value)) {
-        throw new Error("--run needs a positive run id.");
-      }
-      run = Number(value);
-      index += 1;
-    } else if (arg === "--tail") {
-      const value = args[index + 1];
-      if (!value || !/^[1-9][0-9]*$/.test(value)) {
-        throw new Error("--tail needs a positive line count.");
-      }
-      tail = Number(value);
-      index += 1;
-    } else {
-      throw new Error(`Unknown argument: ${arg ?? ""}`);
-    }
+  const parsed = parseFlags(argv, { valueFlags: ["--run", "--tail"] });
+  const runValue = singleValue(parsed, "--run");
+  const tailValue = singleValue(parsed, "--tail");
+  if (runValue !== null && !/^[1-9][0-9]*$/.test(runValue)) {
+    throw new Error("--run needs a positive run id.");
   }
-  return { run, tail };
+  if (tailValue !== null && !/^[1-9][0-9]*$/.test(tailValue)) {
+    throw new Error("--tail needs a positive line count.");
+  }
+  return {
+    run: runValue === null ? null : Number(runValue),
+    tail: tailValue === null ? 30 : Number(tailValue),
+  };
 }
 
 function parseStep(value: unknown): JobStep {

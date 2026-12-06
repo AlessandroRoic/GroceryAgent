@@ -6,8 +6,8 @@ import {
   fetchStoryPoints,
   gh,
   isMain,
+  parseFlags,
   runMain,
-  stripLeadingDoubleDash,
 } from "./lib.ts";
 
 export type Issue = {
@@ -30,25 +30,15 @@ export function parseArgs(argv: readonly string[]): {
   issue: number;
   comments: boolean;
 } {
-  const args = stripLeadingDoubleDash(argv);
-  let issue: number | null = null;
-  let comments = false;
-  for (const arg of args) {
-    if (arg === "--comments") {
-      comments = true;
-    } else if (/^[1-9][0-9]*$/.test(arg)) {
-      if (issue !== null) {
-        throw new Error("Provide one issue number.");
-      }
-      issue = Number(arg);
-    } else {
-      throw new Error(`Unknown argument: ${arg}`);
-    }
-  }
-  if (issue === null) {
+  const parsed = parseFlags(argv, { booleanFlags: ["--comments"] });
+  const [issueText, ...extra] = parsed.positionals;
+  if (!issueText || !/^[1-9][0-9]*$/.test(issueText)) {
     throw new Error("Provide an issue number: pnpm run issue -- 88");
   }
-  return { issue, comments };
+  if (extra.length > 0) {
+    throw new Error(`Unknown argument: ${extra[0]}`);
+  }
+  return { issue: Number(issueText), comments: parsed.flags.has("--comments") };
 }
 
 function fetchIssue(
