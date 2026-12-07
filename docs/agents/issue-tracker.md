@@ -8,8 +8,7 @@ Use the gh CLI from this repository.
 - Before creating an issue, verify the target with:
   gh repo view --json nameWithOwner
   Expected: AlessandroRoic/GroceryAgent.
-- Create: gh issue create --type <Bug|Feature|Task> --title "..." --body-file <path>, following the matching form in .github/ISSUE_TEMPLATE/ for the body sections.
-- Sub-issue: add --parent <number> to make a task a sub-issue of a feature. Features have tasks; tasks do not have sub-issues.
+- Create: gh issue create --type <Bug|Feature|Task> --label needs-triage --title "..." --body-file <path>, using the matching form's field labels as headings.
 - Read: gh issue view <number> --json number,title,body,labels,comments
 - Read compactly: pnpm run issue -- <number> [--comments]
 - List: gh issue list --state open --json number,title,body,labels
@@ -45,7 +44,8 @@ The option name is the estimate. The API's numeric `value` is an option ID. If t
 ## Parent issues and dependencies
 
 Use native GitHub sub-issues for parent-child relationships and native
-issue dependencies for blockers. Run gh issue create --help or
+issue dependencies for blockers. A feature can have tasks as sub-issues;
+a task does not have sub-issues. Run gh issue create --help or
 gh issue edit --help for the installed CLI's flags.
 
 If these features are unavailable, put "Part of #<parent>" and
