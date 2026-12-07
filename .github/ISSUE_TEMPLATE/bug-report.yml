@@ -1,6 +1,5 @@
 name: Bug report
 description: Report something that is broken or behaves unexpectedly.
-title: "[Bug]: "
 type: Bug
 labels: ["needs-triage"]
 body:

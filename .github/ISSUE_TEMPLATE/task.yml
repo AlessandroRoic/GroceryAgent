@@ -1,6 +1,5 @@
 name: Task
 description: A scoped piece of work with clear acceptance criteria.
-title: "[Task]: "
 type: Task
 labels: ["needs-triage"]
 body:
