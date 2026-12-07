@@ -1,0 +1,48 @@
+name: Epic
+description: A large body of work that groups features and tasks.
+type: Epic
+labels: ["needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for a large body of work that groups features and tasks. Use the terms in [GLOSSARY.md](https://github.com/AlessandroRoic/GroceryAgent/blob/master/GLOSSARY.md) for household concepts.
+
+        Add features as sub-issues after creating the epic. Set the **Story points** field after triage so CI can enforce the PR file limit.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What outcome should this epic deliver?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: What work belongs in this epic?
+    validations:
+      required: true
+  - type: textarea
+    id: success-criteria
+    attributes:
+      label: Success criteria
+      description: How will we know the epic is complete?
+      placeholder: |
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: Related work this epic deliberately leaves out.
+    validations:
+      required: false
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Related issues, links, or notes.
+    validations:
+      required: false
