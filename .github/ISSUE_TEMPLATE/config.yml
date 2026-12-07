@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Issue tracker guide
+    url: https://github.com/AlessandroRoic/GroceryAgent/blob/master/docs/agents/issue-tracker.md
+    about: How issues, estimates, and dependencies work in this repository.
+  - name: Engineering workflow
+    url: https://github.com/AlessandroRoic/GroceryAgent/blob/master/docs/engineering/workflow.md
+    about: Branch, review, and merge conventions.

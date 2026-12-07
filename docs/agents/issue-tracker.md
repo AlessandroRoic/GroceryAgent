@@ -25,6 +25,10 @@ Use docs/agents/triage-labels.md for triage label names.
 When a skill says "publish to the issue tracker", create a GitHub issue.
 When it says "fetch the relevant ticket", read the referenced GitHub issue.
 
+## Templates
+
+Create issues from the forms in [`.github/ISSUE_TEMPLATE/`](../../.github/ISSUE_TEMPLATE/): bug report, feature request, or task. The forms apply the matching type label and `needs-triage`. After triage, set the **Story points** field in the sidebar.
+
 ## Story points
 
 When creating or estimating an implementation issue, set the agreed estimate in GitHub's **Story points** single-select field. The supported options are `1`, `2`, `3`, and `5`. Older issues may mention points in their body or labels. Use the field for planning and PR checks.
