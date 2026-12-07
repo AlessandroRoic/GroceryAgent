@@ -8,6 +8,10 @@ Use strict TypeScript and ES modules. Use type-only imports for types and narrow
 
 The [TypeScript configuration](../../tsconfig.json) checks indexed access, optional properties, return paths, and unused symbols. [Oxlint](../../.oxlintrc.json) enforces type safety and checks for common errors, including unhandled promises. [Oxfmt](../../.oxfmtrc.json) defines formatting. Run `pnpm run format` to apply it.
 
+## Shared code
+
+Follow DRY: implement a behavior once and reuse it. When two modules need the same helper, move it to a shared module and import it from both instead of copying it. For the agent scripts, put shared helpers in [`scripts/lib.ts`](../../scripts/lib.ts). This applies across scripts, backend, and frontend code, not only within a single file.
+
 ## Dependencies and tooling
 
 Choose the latest stable compatible release when adding or updating a runtime, language, library, or tool. Check the publisher's registry and documentation for major releases too. Prefer native tools where they support the project's needs. Use preview builds only with maintainer approval and record the reason and migration plan.
@@ -16,4 +20,4 @@ Pin direct dependencies exactly, commit `pnpm-lock.yaml`, and use `pnpm install 
 
 ## Verification
 
-Test behavior through public interfaces and keep tests near the code they exercise. During development, run the affected test and type check. Before review, run `pnpm run check` for formatting, linting, type checking, tests, and the production build. Follow the [engineering workflow](workflow.md) for PR size limits, review, and acceptance.
+Test behavior through public interfaces and keep tests near the code they exercise. During development, run the affected test and type check. Before review, run `pnpm run check` for formatting, linting, type checking, tests, and the production build. Use `pnpm run check:quiet` for compact output and `pnpm run test:changed` for affected frontend tests. See [agent scripts](scripts.md). Follow the [engineering workflow](workflow.md) for PR size limits, review, and acceptance.

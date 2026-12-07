@@ -26,6 +26,6 @@ Run `pnpm run check` to verify formatting, linting, types, tests, both builds, a
 
 Run a backend test with `node --test backend/src/server/app.test.ts`. Run frontend component tests with `pnpm --filter @grocery-agent/frontend test`. Use `pnpm run format` and `pnpm run lint:fix` to apply fixes.
 
-`pnpm install --frozen-lockfile` installs Git hooks. Commits format staged files and then run the checks. The local pre-push hook also runs the checks. GitHub Actions runs them on pull requests and on pushes to `master`. The default branch requires `Checks (ubuntu-latest)`, `Checks (windows-latest)`, and `PR size` before merging. `PR size` uses the Story points field on the primary issue linked in the PR.
+`pnpm install --frozen-lockfile` installs Git hooks. Commits format staged files and then run `pnpm run check:fast` (formatting, file names, lint, and type checks). The local pre-push hook runs the full check suite. GitHub Actions runs it on pull requests and on pushes to `master`. The default branch requires `Checks (ubuntu-latest)`, `Checks (windows-latest)`, and `PR size` before merging. `PR size` uses the Story points field on the primary issue linked in the PR.
 
 The temporary status page and component test live together in `frontend/src/health/`. Replace the smoke test's page assertion when the first grocery workflow lands. Reuse its app startup and database fixture.

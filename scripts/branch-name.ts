@@ -1,0 +1,109 @@
+import { execFileSync } from "node:child_process";
+
+import {
+  baseBranch,
+  branchTypes,
+  gh,
+  isBranchType,
+  isMain,
+  parseFlags,
+  runMain,
+  type BranchType,
+} from "./lib.ts";
+
+export function slugify(title: string): string {
+  const slug = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  if (!slug) {
+    return "issue";
+  }
+  if (slug.length <= 50) {
+    return slug;
+  }
+  const truncated = slug.slice(0, 50);
+  const lastHyphen = truncated.lastIndexOf("-");
+  const boundary = lastHyphen > 0 ? truncated.slice(0, lastHyphen) : truncated;
+  return boundary.replace(/-+$/g, "");
+}
+
+export function branchName(type: BranchType, issue: number, title: string): string {
+  return `${type}/${issue}-${slugify(title)}`;
+}
+
+export function parseArgs(argv: readonly string[]): {
+  type: BranchType;
+  issue: number;
+  create: boolean;
+} {
+  const parsed = parseFlags(argv, { booleanFlags: ["--no-create"] });
+  const [type, issueText, ...extra] = parsed.positionals;
+  if (!type || !isBranchType(type)) {
+    throw new Error(`Use a branch type: ${branchTypes.join(", ")}.`);
+  }
+  if (!issueText || !/^[1-9][0-9]*$/.test(issueText)) {
+    throw new Error("Provide a positive issue number.");
+  }
+  if (extra.length > 0) {
+    throw new Error(`Unknown argument: ${extra[0]}`);
+  }
+  return {
+    type,
+    issue: Number(issueText),
+    create: !parsed.flags.has("--no-create"),
+  };
+}
+
+function issueTitle(issue: number): string {
+  return gh(["issue", "view", String(issue), "--json", "title", "--jq", ".title"]);
+}
+
+function refExists(ref: string): boolean {
+  try {
+    execFileSync("git", ["show-ref", "--verify", "--quiet", ref], {
+      stdio: "ignore",
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function branchExists(branch: string): boolean {
+  return refExists(`refs/heads/${branch}`);
+}
+
+function remoteBranchExists(branch: string): boolean {
+  return refExists(`refs/remotes/origin/${branch}`);
+}
+
+function main(): void {
+  const { type, issue, create } = parseArgs(process.argv.slice(2));
+  const branch = branchName(type, issue, issueTitle(issue));
+  if (!create) {
+    console.log(branch);
+    return;
+  }
+  if (branchExists(branch)) {
+    execFileSync("git", ["switch", branch], { stdio: "inherit" });
+    console.log(`Switched to ${branch}.`);
+    return;
+  }
+  execFileSync("git", ["fetch", "origin"], { stdio: "inherit" });
+  if (remoteBranchExists(branch)) {
+    execFileSync("git", ["switch", "-c", branch, "--track", `origin/${branch}`], {
+      stdio: "inherit",
+    });
+    console.log(`Checked out ${branch} from origin.`);
+    return;
+  }
+  execFileSync("git", ["switch", "-c", branch, baseBranch()], {
+    stdio: "inherit",
+  });
+  console.log(`Created ${branch}.`);
+}
+
+if (isMain(import.meta.url)) {
+  runMain(main);
+}

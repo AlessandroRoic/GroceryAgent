@@ -2,10 +2,10 @@
 
 ## Express and domain code
 
-- Group code by feature. Use separate files for HTTP routes, application workflows, domain rules, and persistence. For example, `receiptDraft.routes.ts` delegates to `approveReceiptDraft.ts`, which can call a pure rule such as `calculateReceiptCorrections.ts`.
+- Group code by feature. Use separate files for HTTP routes, application workflows, domain rules, and persistence. For example, `receiptDraft.routes.ts` delegates to `approveReceiptDraft.ts`, which can call a pure rule such as `calculateReceiptCorrections.ts`. Run `pnpm run check:names` to enforce these names.
 - Routes parse input using the [shared contract](contracts.md), call a workflow, and return a response. Workflows coordinate domain rules, storage, and external integrations. Keep grocery rules in deterministic TypeScript modules with explicit inputs. Keep Express, SQLite, and external AI and web research calls at the boundaries.
 - Route manual edits and approved AI drafts through the same domain rules. Treat AI output as untrusted input. Validate it before preview and validate the proposed changes against current state before applying them. Require explicit approval before changing household data based on a draft. Manual workflows must work without AI credentials.
-- Set explicit size limits for JSON requests and receipt uploads. Use a shared Express error handler to return typed, client-safe errors. Keep secrets, receipt contents, and stack traces out of client responses. Keep provider secrets and raw receipt contents out of routine logs. Set upload limits in the receipt feature ticket. [Express security](https://expressjs.com/en/advanced/best-practice-security/) · [Express error handling](https://expressjs.com/en/guide/error-handling/) · [Node.js security](https://nodejs.org/learn/getting-started/security-best-practices)
+- Set explicit size limits for JSON requests and receipt uploads. Use a shared Express error handler to return typed, client-safe errors. Keep secrets, receipt contents, and stack traces out of client responses. Keep provider secrets and raw receipt contents out of routine logs. Set upload limits in the receipt feature ticket. [Express security](../references.md#application) · [Express error handling](../references.md#application) · [Node.js security](../references.md#application)
 
 ## Server setup
 
