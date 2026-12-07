@@ -1,6 +1,7 @@
 name: Task
 description: A scoped piece of work with clear acceptance criteria.
 title: "[Task]: "
+type: Task
 labels: ["needs-triage"]
 body:
   - type: markdown
@@ -8,15 +9,7 @@ body:
       value: |
         Use this form for implementation, documentation, or maintenance work. Use the terms in [GLOSSARY.md](https://github.com/AlessandroRoic/GroceryAgent/blob/master/GLOSSARY.md) for household concepts.
 
-        After triage, set the **Story points** field in the sidebar so CI can enforce the PR file limit.
-  - type: input
-    id: parent
-    attributes:
-      label: Parent issue
-      description: Optional. Use #number for a native sub-issue parent.
-      placeholder: "#62"
-    validations:
-      required: false
+        The maintainer sets the **Story points** field after triage so CI can enforce the PR file limit.
   - type: textarea
     id: context
     attributes:

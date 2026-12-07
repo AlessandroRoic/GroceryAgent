@@ -8,7 +8,8 @@ Use the gh CLI from this repository.
 - Before creating an issue, verify the target with:
   gh repo view --json nameWithOwner
   Expected: AlessandroRoic/GroceryAgent.
-- Create: gh issue create --title "..." --body-file <path>
+- Create: gh issue create --type <Bug|Feature|Task> --title "..." --body-file <path>, following the matching form in .github/ISSUE_TEMPLATE/ for the body sections.
+- Sub-issue: add --parent <number> to make a task a sub-issue of a feature. Features have tasks; tasks do not have sub-issues.
 - Read: gh issue view <number> --json number,title,body,labels,comments
 - Read compactly: pnpm run issue -- <number> [--comments]
 - List: gh issue list --state open --json number,title,body,labels
@@ -27,7 +28,7 @@ When it says "fetch the relevant ticket", read the referenced GitHub issue.
 
 ## Templates
 
-Create issues from the forms in [`.github/ISSUE_TEMPLATE/`](../../.github/ISSUE_TEMPLATE/): bug report, feature request, or task. The forms apply the matching type label and `needs-triage`. After triage, set the **Story points** field in the sidebar.
+Create issues from the forms in [`.github/ISSUE_TEMPLATE/`](../../.github/ISSUE_TEMPLATE/): bug report, feature request, or task. The forms set the matching issue type (`Bug`, `Feature`, or `Task`) and apply `needs-triage`. The maintainer sets the **Story points** field after triage.
 
 ## Story points
 

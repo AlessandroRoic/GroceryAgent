@@ -1,14 +1,15 @@
 name: Feature request
 description: Suggest a new capability or an improvement.
 title: "[Feature]: "
-labels: ["enhancement", "needs-triage"]
+type: Feature
+labels: ["needs-triage"]
 body:
   - type: markdown
     attributes:
       value: |
         Describe the need before the solution. Use the terms in [GLOSSARY.md](https://github.com/AlessandroRoic/GroceryAgent/blob/master/GLOSSARY.md) for household concepts.
 
-        After triage, set the **Story points** field in the sidebar so CI can enforce the PR file limit.
+        The maintainer sets the **Story points** field after triage so CI can enforce the PR file limit.
   - type: textarea
     id: problem
     attributes:
@@ -38,7 +39,7 @@ body:
       placeholder: |
         - [ ] ...
     validations:
-      required: false
+      required: true
   - type: textarea
     id: additional-context
     attributes:

@@ -1,21 +1,15 @@
 name: Bug report
 description: Report something that is broken or behaves unexpectedly.
 title: "[Bug]: "
-labels: ["bug", "needs-triage"]
+type: Bug
+labels: ["needs-triage"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting a bug. Search the existing issues first, then fill in the details below.
+        Thanks for reporting a bug. Search the existing issues first, then fill in the details below. Use the terms in [GLOSSARY.md](https://github.com/AlessandroRoic/GroceryAgent/blob/master/GLOSSARY.md) for household concepts.
 
-        After triage, set the **Story points** field in the sidebar so CI can enforce the PR file limit.
-  - type: textarea
-    id: what-happened
-    attributes:
-      label: What happened?
-      description: Describe the problem in plain language.
-    validations:
-      required: true
+        The maintainer sets the **Story points** field after triage so CI can enforce the PR file limit.
   - type: textarea
     id: steps-to-reproduce
     attributes:
