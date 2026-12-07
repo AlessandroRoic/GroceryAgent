@@ -8,7 +8,7 @@ body:
       value: |
         Describe the need before the solution. Use the terms in [GLOSSARY.md](https://github.com/AlessandroRoic/GroceryAgent/blob/master/GLOSSARY.md) for household concepts.
 
-        Set the **Story points** field after triage so CI can enforce the PR file limit.
+        Add sub-features and tasks as sub-issues after creating the feature. Set the **Story points** field after triage so CI can enforce the PR file limit.
   - type: textarea
     id: problem
     attributes:

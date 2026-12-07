@@ -33,9 +33,9 @@ body:
     validations:
       required: true
   - type: textarea
-    id: out-of-scope
+    id: not-in-scope
     attributes:
-      label: Out of scope
+      label: Not in scope
       description: Related work this epic deliberately leaves out.
     validations:
       required: false
