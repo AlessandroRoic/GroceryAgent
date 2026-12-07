@@ -9,7 +9,7 @@ body:
       value: |
         Thanks for reporting a bug. Search the existing issues first, then fill in the details below. Use the terms in [GLOSSARY.md](https://github.com/AlessandroRoic/GroceryAgent/blob/master/GLOSSARY.md) for household concepts.
 
-        The maintainer sets the **Story points** field after triage so CI can enforce the PR file limit.
+        Set the **Story points** field after triage so CI can enforce the PR file limit.
   - type: textarea
     id: steps-to-reproduce
     attributes:

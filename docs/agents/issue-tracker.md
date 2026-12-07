@@ -9,6 +9,7 @@ Use the gh CLI from this repository.
   gh repo view --json nameWithOwner
   Expected: AlessandroRoic/GroceryAgent.
 - Create: gh issue create --type <Bug|Feature|Task> --label needs-triage --title "..." --body-file <path>, using the matching form's field labels as headings.
+- Already triaged: drop --label needs-triage when the issue does not need triage.
 - Read: gh issue view <number> --json number,title,body,labels,comments
 - Read compactly: pnpm run issue -- <number> [--comments]
 - List: gh issue list --state open --json number,title,body,labels
@@ -27,7 +28,7 @@ When it says "fetch the relevant ticket", read the referenced GitHub issue.
 
 ## Templates
 
-Create issues from the forms in [`.github/ISSUE_TEMPLATE/`](../../.github/ISSUE_TEMPLATE/): bug report, feature request, or task. The forms set the matching issue type (`Bug`, `Feature`, or `Task`) and apply `needs-triage`. The maintainer sets the **Story points** field after triage.
+Create issues from the forms in [`.github/ISSUE_TEMPLATE/`](../../.github/ISSUE_TEMPLATE/): bug report, feature request, or task. The forms set the matching issue type (`Bug`, `Feature`, or `Task`) and apply `needs-triage`. They are for the GitHub web UI; agents use the `gh issue create` command in Operations and follow the form's field labels. Set the **Story points** field after triage.
 
 ## Story points
 
@@ -44,9 +45,9 @@ The option name is the estimate. The API's numeric `value` is an option ID. If t
 ## Parent issues and dependencies
 
 Use native GitHub sub-issues for parent-child relationships and native
-issue dependencies for blockers. A feature can have tasks as sub-issues;
-a task does not have sub-issues. Run gh issue create --help or
-gh issue edit --help for the installed CLI's flags.
+issue dependencies for blockers. By convention, a feature can have tasks
+as sub-issues; a task does not have sub-issues. Run gh issue create --help
+or gh issue edit --help for the installed CLI's flags.
 
 If these features are unavailable, put "Part of #<parent>" and
 "Blocked by: #<number>, #<number>" near the top of the child body.
