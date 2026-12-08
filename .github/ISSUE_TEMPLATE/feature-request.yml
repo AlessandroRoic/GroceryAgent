@@ -1,0 +1,48 @@
+name: Feature request
+description: Suggest a new capability or an improvement.
+type: Feature
+labels: ["needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the need before the solution. Use the terms in [GLOSSARY.md](https://github.com/AlessandroRoic/GroceryAgent/blob/master/GLOSSARY.md) for household concepts.
+
+        Add sub-features and tasks as sub-issues after creating the feature. Set the **Story points** field after triage so CI can enforce the PR file limit.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What need or problem does this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposed-solution
+    attributes:
+      label: Proposed solution
+      description: What should the app do?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches or workarounds you have tried.
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance criteria
+      description: How will we know this is done?
+      placeholder: |
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Mockups, related issues, or links.
+    validations:
+      required: false

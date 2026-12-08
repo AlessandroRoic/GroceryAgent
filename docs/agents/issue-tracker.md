@@ -8,7 +8,9 @@ Use the gh CLI from this repository.
 - Before creating an issue, verify the target with:
   gh repo view --json nameWithOwner
   Expected: AlessandroRoic/GroceryAgent.
-- Create: gh issue create --title "..." --body-file <path>
+- Create: gh issue create --type <Bug|Feature|Task|Epic> --label needs-triage --title "..." --body-file <path>, using the matching form's field labels as headings.
+- Already triaged: drop --label needs-triage when the issue does not need triage.
+- Documentation: add --label documentation to the create command for documentation issues.
 - Read: gh issue view <number> --json number,title,body,labels,comments
 - Read compactly: pnpm run issue -- <number> [--comments]
 - List: gh issue list --state open --json number,title,body,labels
@@ -25,6 +27,12 @@ Use docs/agents/triage-labels.md for triage label names.
 When a skill says "publish to the issue tracker", create a GitHub issue.
 When it says "fetch the relevant ticket", read the referenced GitHub issue.
 
+## Templates
+
+Create issues from the forms in [`.github/ISSUE_TEMPLATE/`](../../.github/ISSUE_TEMPLATE/): bug report, feature request, task, epic, or documentation. The forms set the matching issue type (`Bug`, `Feature`, `Task`, or `Epic`) and apply `needs-triage`; the documentation form also applies `documentation`. They are for the GitHub web UI; agents use the `gh issue create` command in Operations and follow the form's field labels. Set the **Story points** field after triage.
+
+Create the `Epic` issue type in account settings (Settings → Planning → Issue types) before using the epic form.
+
 ## Story points
 
 When creating or estimating an implementation issue, set the agreed estimate in GitHub's **Story points** single-select field. The supported options are `1`, `2`, `3`, and `5`. Older issues may mention points in their body or labels. Use the field for planning and PR checks.
@@ -40,8 +48,11 @@ The option name is the estimate. The API's numeric `value` is an option ID. If t
 ## Parent issues and dependencies
 
 Use native GitHub sub-issues for parent-child relationships and native
-issue dependencies for blockers. Run gh issue create --help or
-gh issue edit --help for the installed CLI's flags.
+issue dependencies for blockers. The hierarchy is epic → feature →
+sub-feature → task: an epic groups features, a feature groups sub-features
+and tasks, and a task has no sub-issues. Sub-issues can nest up to eight
+levels. Run gh issue create --help or gh issue edit --help for the
+installed CLI's flags.
 
 If these features are unavailable, put "Part of #<parent>" and
 "Blocked by: #<number>, #<number>" near the top of the child body.
