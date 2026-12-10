@@ -47,7 +47,7 @@
     "husky": "9.1.7",
     "lint-staged": "17.6.3",
     "oxfmt": "0.81.0",
-    "oxlint": "1.96.0",
+    "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
     "postcss-html": "2.0.1",
     "typescript": "6.0.3"
