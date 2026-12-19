@@ -19,7 +19,7 @@
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/vue": "8.1.0",
-    "@typescript-eslint/parser": "8.74.0",
+    "@typescript-eslint/parser": "8.75.0",
     "@vitejs/plugin-vue": "6.1.1",
     "eslint": "10.16.0",
     "eslint-plugin-jest-dom": "5.12.0",
