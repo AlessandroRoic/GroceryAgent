@@ -5,6 +5,14 @@ const migrations = [
     version: 1,
     sql: "CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY)",
   },
+  {
+    version: 2,
+    sql: `CREATE TABLE inventory_items (
+      id INTEGER PRIMARY KEY,
+      name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+      quantity TEXT NOT NULL CHECK (length(trim(quantity)) > 0)
+    )`,
+  },
 ];
 
 export function openDatabase(path: string): DatabaseSync {
