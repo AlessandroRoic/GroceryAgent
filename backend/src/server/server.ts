@@ -17,7 +17,7 @@ if (process.argv.includes("--serve-frontend")) {
   frontendDirectory = fileURLToPath(frontend);
 }
 const database = openDatabase(process.env["DATABASE_PATH"] ?? "grocery.sqlite");
-const server = createApp(frontendDirectory, () => {
+const server = createApp(database, frontendDirectory, () => {
   console.error("Unhandled API error. Returning HTTP 500.");
 }).listen(port, host);
 await once(server, "listening");
